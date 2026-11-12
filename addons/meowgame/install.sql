@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS `__PREFIX__meow_player` (`id` int unsigned NOT NULL AUTO_INCREMENT, `user_id` int unsigned NOT NULL, `openid` varchar(128) NOT NULL, `createtime` int unsigned NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `openid` (`openid`), UNIQUE KEY `user_id` (`user_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
