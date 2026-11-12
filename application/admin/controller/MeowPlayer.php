@@ -20,7 +20,7 @@ class MeowPlayer extends Backend
         if ($this->request->isAjax()) {
             list($where, $sort, $order, $offset, $limit) = $this->buildparams();
             $playerIds = \think\Db::name('meow_player')->field('user_id')->buildSql();
-            $list = $this->model->where('id', 'in', $playerIds)->where($where)->order($sort, $order)->paginate($limit);
+            $list = $this->model->whereExp('id', 'IN ' . $playerIds)->where($where)->order($sort, $order)->paginate($limit);
             foreach ($list as $user) {
                 $user->visible(['id', 'username', 'nickname', 'avatar', 'jointime', 'logintime', 'status']);
             }

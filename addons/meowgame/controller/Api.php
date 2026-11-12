@@ -19,9 +19,14 @@ class Api extends BaseApi
         $curl = curl_init($url);
         curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>10, CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2]);
         $response = curl_exec($curl);
+        $curlError = curl_errno($curl);
+        $httpStatus = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
         $data = json_decode($response ?: '', true);
-        if (empty($data['openid']) || !empty($data['errcode'])) $this->error('微信登录失败，请重试');
+        if (empty($data['openid']) || !empty($data['errcode'])) {
+            \think\Log::record('小游戏登录微信验证失败: curl=' . (int)$curlError . ', HTTP=' . (int)$httpStatus . ', 微信错误码=' . (int)($data['errcode'] ?? 0), 'error');
+            $this->error('微信登录失败，请重试');
+        }
         $openid = $data['openid'];
         $player = Db::name('meow_player')->where('openid', $openid)->find();
         if (!$player) {
@@ -33,6 +38,7 @@ class Api extends BaseApi
             } catch (\Exception $e) {
                 Db::rollback();
                 $this->auth->logout();
+                \think\Log::record('小游戏玩家创建失败: ' . get_class($e), 'error');
                 $player = Db::name('meow_player')->where('openid', $openid)->find();
                 if (!$player) $this->error('创建用户失败，请重试');
             }
