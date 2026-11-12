@@ -1,1 +1,1 @@
-{"files":["application\/admin\/controller\/MeowPlayer.php","application\/admin\/view\/meow_player\/index.html","public\/assets\/js\/backend\/meow_player.js"]}
+{"files":["application\/admin\/controller\/MeowPlayer.php","application\/admin\/view\/meow_player\/index.html","public\/assets\/js\/backend\/meow_player.js"],"menus":["meow_player","meow_player\/index","meowgame","meowgame\/config"]}
