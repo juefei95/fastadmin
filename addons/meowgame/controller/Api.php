@@ -6,8 +6,59 @@ use think\Db;
 
 class Api extends BaseApi
 {
-    protected $noNeedLogin = ['login'];
+    protected $noNeedLogin = ['login', 'ranking'];
     protected $noNeedRight = ['*'];
+    public function progress()
+    {
+        if (!$this->request->isPost()) $this->error('请使用 POST 请求');
+        $levels = json_decode($this->request->post('levels', ''), true);
+        if (!is_array($levels) || count($levels) > 20) $this->error('通关数据无效');
+        $ids = [];
+        foreach ($levels as $level) {
+            if (!is_int($level) || $level < 1 || $level > 20) $this->error('关卡编号无效');
+            $ids[$level] = $level;
+        }
+        $uid = (int)$this->auth->id;
+        if (!Db::name('meow_player')->where('user_id', $uid)->find()) $this->error('玩家不存在');
+        $table = Db::name('meow_progress')->getTable();
+        foreach ($ids as $id) Db::execute('INSERT IGNORE INTO `' . $table . '` (user_id,level_id,createtime) VALUES (?,?,?)', [$uid, $id, time()]);
+        $saved = Db::name('meow_progress')->where('user_id', $uid)->order('level_id', 'asc')->column('level_id');
+        $this->success('同步成功', ['levels' => array_map('intval', $saved)]);
+    }
+    public function ranking()
+    {
+        $rows = Db::name('meow_progress')->alias('p')
+            ->join('__USER__ u', 'u.id=p.user_id')
+            ->join('__MEOW_PLAYER__ player', 'player.user_id=p.user_id')
+            ->where('u.status', 'normal')->field('u.id,u.nickname,u.username,u.avatar,COUNT(*) AS completed')
+            ->group('u.id,u.nickname,u.username,u.avatar')->order('completed desc,u.id asc')->limit(50)->select();
+        $result = [];
+        $previous = null;
+        $rank = 0;
+        foreach ($rows as $index => $row) {
+            $name = trim($row['nickname']);
+            if (!$name || $name === $row['username']) $name = '玩家' . $row['id'];
+            $count = (int)$row['completed'];
+            if ($previous !== $count) $rank = $index + 1;
+            $previous = $count;
+            $result[] = ['name'=>$name, 'completed'=>$count, 'rank'=>$rank, 'avatar'=>$row['avatar'] ? cdnurl($row['avatar'], true) : ''];
+        }
+        $me = null;
+        if ($this->auth->isLogin() && Db::name('meow_player')->where('user_id', $this->auth->id)->find()) {
+            $count = (int)Db::name('meow_progress')->where('user_id', $this->auth->id)->count();
+            $rank = null;
+            if ($count) {
+                $table = Db::name('meow_progress')->getTable();
+                $users = Db::name('user')->getTable();
+                $players = Db::name('meow_player')->getTable();
+                $sql = 'SELECT COUNT(*) AS total FROM (SELECT p.user_id FROM `' . $table . '` p INNER JOIN `' . $users . '` u ON u.id=p.user_id INNER JOIN `' . $players . '` player ON player.user_id=p.user_id WHERE u.status = ? GROUP BY p.user_id HAVING COUNT(*) > ?) ranked';
+                $higher = Db::query($sql, ['normal', $count]);
+                $rank = (int)$higher[0]['total'] + 1;
+            }
+            $me = ['rank'=>$rank, 'completed'=>$count];
+        }
+        $this->success('', ['players'=>$result, 'me'=>$me]);
+    }
     public function login()
     {
         if (!$this->request->isPost()) $this->error('请使用 POST 请求');
