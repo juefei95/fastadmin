@@ -8,6 +8,51 @@ class Api extends BaseApi
 {
     protected $noNeedLogin = ['login', 'ranking'];
     protected $noNeedRight = ['*'];
+    public function profile()
+    {
+        $uid = (int)$this->auth->id;
+        if (!Db::name('meow_player')->where('user_id', $uid)->find()) $this->error('玩家不存在');
+        $user = $this->auth->getUser();
+        if (!$this->request->isPost()) {
+            $name = trim((string)$user->nickname);
+            $this->success('', ['nickname' => $name === $user->username ? '' : $name, 'avatar' => $user->getData('avatar') ? cdnurl($user->getData('avatar'), true) : '']);
+        }
+        $nickname = trim($this->request->post('nickname', '', null));
+        if (!mb_check_encoding($nickname, 'UTF-8') || mb_strlen($nickname, 'UTF-8') < 1 || mb_strlen($nickname, 'UTF-8') > 20 || preg_match('/[\x00-\x1F\x7F<>]/u', $nickname) || preg_match('/https?:\/\/|www\./i', $nickname)) $this->error('昵称须为1至20个字符，不能包含链接或特殊控制字符');
+        $file = $this->request->file('avatar');
+        $avatar = null;
+        $target = null;
+        if ($file) {
+            $info = $file->getInfo();
+            if (($info['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK || empty($info['tmp_name']) || !is_uploaded_file($info['tmp_name']) || ($info['size'] ?? 0) < 1 || $info['size'] > 2 * 1024 * 1024) $this->error('头像文件须小于2MB');
+            $imageInfo = @getimagesize($info['tmp_name']);
+            if (!$imageInfo || !in_array($imageInfo[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true) || $imageInfo[0] < 1 || $imageInfo[1] < 1 || $imageInfo[0] > 4096 || $imageInfo[1] > 4096 || $imageInfo[0] * $imageInfo[1] > 12000000) $this->error('头像须为尺寸不超过4096像素的 JPEG 或 PNG 图片');
+            if (!function_exists('imagecreatefromstring')) $this->error('服务器未启用图片处理');
+            $source = @imagecreatefromstring(file_get_contents($info['tmp_name']));
+            if (!$source) $this->error('头像图片无效');
+            $size = min($imageInfo[0], $imageInfo[1]);
+            $dest = imagecreatetruecolor(256, 256);
+            imagealphablending($dest, false); imagesavealpha($dest, true);
+            imagecopyresampled($dest, $source, 0, 0, (int)(($imageInfo[0]-$size)/2), (int)(($imageInfo[1]-$size)/2), 256, 256, $size, $size);
+            $dir = ROOT_PATH . 'public' . DS . 'uploads' . DS . 'meowavatar';
+            if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) { imagedestroy($source); imagedestroy($dest); $this->error('头像保存失败'); }
+            $filename = bin2hex(random_bytes(16)) . '.png';
+            $target = $dir . DS . $filename;
+            $ok = imagepng($dest, $target);
+            imagedestroy($source); imagedestroy($dest);
+            if (!$ok) $this->error('头像保存失败');
+            $avatar = '/uploads/meowavatar/' . $filename;
+        }
+        try {
+            $changes = ['nickname' => $nickname];
+            if ($avatar !== null) $changes['avatar'] = $avatar;
+            Db::name('user')->where('id', $uid)->update($changes);
+        } catch (\Exception $e) {
+            if ($target && is_file($target)) @unlink($target);
+            $this->error('资料保存失败');
+        }
+        $this->success('资料已保存', ['nickname'=>$nickname, 'avatar'=>$avatar === null ? ($user->getData('avatar') ? cdnurl($user->getData('avatar'), true) : '') : cdnurl($avatar, true)]);
+    }
     public function progress()
     {
         if (!$this->request->isPost()) $this->error('请使用 POST 请求');
