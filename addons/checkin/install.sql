@@ -76,3 +76,26 @@ CREATE TABLE IF NOT EXISTS `__PREFIX__checkin_promotion` (
   `updatetime` bigint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`), KEY `display_order` (`enabled`,`weigh`,`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Android首页推广';
+
+CREATE TABLE IF NOT EXISTS `__PREFIX__checkin_diagnostic_policy` (
+  `user_id` int unsigned NOT NULL,
+  `enabled_until` bigint NOT NULL DEFAULT 0,
+  `admin_id` int unsigned NOT NULL DEFAULT 0,
+  `updatetime` bigint NOT NULL DEFAULT 0,
+  `window_start` bigint NOT NULL DEFAULT 0,
+  `report_count` int unsigned NOT NULL DEFAULT 0,
+  `last_report_at` bigint NOT NULL DEFAULT 0,
+  PRIMARY KEY (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='App限时诊断开关';
+
+CREATE TABLE IF NOT EXISTS `__PREFIX__checkin_diagnostic_report` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int unsigned NOT NULL,
+  `batch_id` varchar(36) NOT NULL,
+  `app_version` varchar(128) NOT NULL,
+  `device` varchar(256) NOT NULL,
+  `content` mediumtext NOT NULL,
+  `createtime` bigint NOT NULL,
+  PRIMARY KEY (`id`), UNIQUE KEY `user_batch` (`user_id`,`batch_id`),
+  KEY `user_time` (`user_id`,`createtime`), KEY `expiry` (`createtime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='App脱敏诊断日志';

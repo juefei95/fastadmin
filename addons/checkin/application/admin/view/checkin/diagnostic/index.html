@@ -1,0 +1,31 @@
+{include file="checkin/common/style" /}
+<div class="panel panel-default panel-intro checkin-page">
+    {:build_heading()}
+    <div class="panel-body">
+        <p>按会员开启 Android App 诊断，默认关闭，自动到期。App 进程运行时每分钟检查；只采集本应用脱敏日志，不读取其他应用日志。</p>
+        <form id="diagnostic-policy" method="post" action="{:url('checkin/diagnostic/save')}">
+            {:token()}
+            <div class="form-group"><label>会员 ID</label><input class="form-control" type="number" name="user_id" min="1" value="{if condition='$userId gt 0'}{$userId}{/if}" required></div>
+            <div class="form-group"><label>诊断时长</label><select class="form-control" name="minutes"><option value="60">开启 1 小时</option><option value="15">开启 15 分钟</option><option value="1440">开启 24 小时</option><option value="0">关闭</option></select></div>
+            <button class="btn btn-primary {:$auth->check('checkin/diagnostic/save')?'':'hide'}">保存</button>
+        </form>
+        <hr><h4>最近配置</h4>
+        <table class="table table-bordered"><thead><tr><th>会员 ID</th><th>用户名</th><th>状态 / 到期时间（北京时间）</th></tr></thead><tbody>
+        {volist name="policies" id="row"}<tr><td><a href="{:url('checkin/diagnostic/index', ['user_id'=>$row['user_id']])}">{$row.user_id}</a></td><td>{$row.username|htmlentities}</td><td>{if condition="$row.enabled_until gt time()"}{:gmdate('Y-m-d H:i:s', $row['enabled_until'] + 28800)}{else /}关闭 / 已到期{/if}</td></tr>{/volist}
+        </tbody></table>
+        <h4>最近上报（每位会员最多保留 20 批、最长 7 天）</h4>
+        <form method="get"><input type="number" name="user_id" min="1" placeholder="会员 ID" value="{if condition='$userId gt 0'}{$userId}{/if}"><button class="btn btn-default">查询</button><a href="{:url('checkin/diagnostic/index')}">全部</a></form>
+        {volist name="reports" id="row"}
+        <details style="margin-top:12px"><summary>会员 {$row.user_id} · {$row.app_version|htmlentities} · {$row.device|htmlentities} · {:gmdate('Y-m-d H:i:s', $row['createtime'] + 28800)}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{$row.content|htmlentities}</pre></details>
+        {/volist}
+        {empty name="reports"}<p>暂无日志。请确认用户已安装支持自动诊断的新版 App、已登录且诊断未到期。</p>{/empty}
+    </div>
+</div>
+<script>
+document.getElementById('diagnostic-policy').addEventListener('submit', function(e) {
+    e.preventDefault(); var form=this, button=form.querySelector('button'); button.disabled=true;
+    fetch(form.action, {method:'POST',body:new URLSearchParams(new FormData(form)),credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){return r.json();}).then(function(r){alert(r.msg||'操作失败');location.reload();})
+        .catch(function(){alert('请求失败，请刷新后重试');button.disabled=false;});
+});
+</script>

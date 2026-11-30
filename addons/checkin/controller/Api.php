@@ -18,6 +18,29 @@ class Api extends BaseApi
     protected $noNeedLogin = ['login', 'accountlogin', 'rewardconfig', 'rechargepackages', 'announcement', 'promotions'];
     protected $noNeedRight = '*';
 
+    public function diagnosticconfig()
+    {
+        try {
+            $config = \addons\checkin\library\Diagnostics::config((int)$this->auth->id);
+        } catch (\Throwable $e) {
+            // Older deployments without the migration leave diagnostics disabled.
+            $config = ['enabled' => false, 'expires_in' => 0];
+        }
+        $this->success('', $config);
+    }
+
+    public function diagnosticreport()
+    {
+        if (!$this->request->isPost()) $this->error('请求方法错误');
+        try {
+            $result = \addons\checkin\library\Diagnostics::receive((int)$this->auth->id,
+                (string)$this->request->post('batch_id', ''), (string)$this->request->post('app_version', ''),
+                (string)$this->request->post('device', '', null), (string)$this->request->post('content', '', null));
+        } catch (\InvalidArgumentException $e) { $this->error($e->getMessage()); }
+        catch (\Throwable $e) { $this->error('诊断日志暂时无法接收，请稍后重试'); }
+        $this->success('', $result);
+    }
+
     public function promotions()
     {
         $rows = Db::name('checkin_promotion')->where('enabled', 1)

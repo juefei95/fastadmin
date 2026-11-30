@@ -37,6 +37,9 @@ namespace {
         unset(\app\common\library\Menu::$rules['checkin/config']);
         $plugin->enable();
         if (empty(\app\common\library\Menu::$rules['checkin/config'])) throw new \RuntimeException('missing config menu');
+        unset(\app\common\library\Menu::$rules['checkin/diagnostic/index'], \app\common\library\Menu::$rules['checkin/diagnostic/save']);
+        $plugin->enable();
+        if (empty(\app\common\library\Menu::$rules['checkin/diagnostic/index']) || empty(\app\common\library\Menu::$rules['checkin/diagnostic/save'])) throw new \RuntimeException('missing diagnostics permissions');
         foreach (\app\common\library\Menu::$rules as $enabled) if (!$enabled) throw new \RuntimeException('menu remained disabled');
         $plugin->disable();
         $plugin->enable();
