@@ -23,3 +23,16 @@
 Android 公告：新安装自动创建公告表。已安装的站点执行 `php addons/checkin/announcement_schema.php` 预览，再执行 `php addons/checkin/announcement_schema.php --apply`；同步插件内 `application/admin/controller/checkin/Announcement.php` 和 `application/admin/view/checkin/announcement/index.html` 到站点对应目录，然后重新启用插件补充菜单及权限。后台可维护多条公告，排序值越小越优先，同排序取最新一条；时间为北京时间，结束时间为不包含的边界。`GET /addons/checkin/api/announcement` 无需登录，返回当前公告及北京时间日期。保存公告不会重置用户选择，点击“重新向所有设备弹出”才增加版本号。关闭选择保存在设备本地。
 
 Android 首页推广：新安装自动建表。已安装站点运行 `php addons/checkin/promotion_schema.php --apply`，同步插件内 `application/admin/controller/checkin/Promotion.php` 与 `application/admin/view/checkin/promotion/index.html` 到站点对应路径，并重新启用插件补充权限菜单。后台可配置名称、简介、类型、目标、启用状态和排序；未启用时不展示。网页只支持 HTTPS，小程序需使用微信生成的 URL Scheme，应用需填写已安装的 Android 包名。`GET /addons/checkin/api/promotions` 无需登录，最多返回 100 项。
+
+
+## Android App 诊断
+
+新增“打卡签到管理 → App 诊断”：按共用会员 ID 开启 15 分钟、1 小时或 24 小时的诊断，默认关闭。App 进程运行时约每分钟检查并上传本应用的脱敏日志，用户无需导出文件。服务端按 token 绑定身份，不采信客户端会员 ID；开启权限与查看权限分别为 `checkin/diagnostic/save` 和 `checkin/diagnostic/index`。
+
+升级时先执行 `php addons/checkin/diagnostic_schema.php` 预览，再用 `--apply` 创建策略和日志表；同步插件内新后台控制器/视图（本仓库已同步两份），重新启用插件补菜单，并给非超级管理员分配权限。接口为需要会员登录的 `GET /addons/checkin/api/diagnosticconfig` 和 `POST /addons/checkin/api/diagnosticreport`，不依赖新版打卡用户关系，兼容旧版绑定会员。未迁移时开关接口安全返回关闭，原有接口继续工作。
+
+日志正文单批上限 64 KiB，每会员每 10 秒最多一批、每小时最多 60 批，批次 ID 在保留期内幂等。服务器再次脱敏，后台转义显示；每会员最多保留 20 批，上报/查看时清理 7 天前的记录。无访问时的定期清理由服务器计划任务每天运行 `php addons/checkin/diagnostic_schema.php --cleanup`。后台关闭后立即拒收，App 在下次检查或本地有效期到期后停止记录。
+
+自动诊断只对已登录、已安装支持此功能的 App 有效；App 自身日志不能证明其他应用的位置结果。更新时应同步对用户说明临时问题诊断的数据用途。测试命令：`php addons/checkin/tests/diagnostics.php`、`php addons/checkin/tests/diagnostic_template.php`、`php addons/checkin/tests/menu_lifecycle.php`；逻辑测试采用内存数据库替身，模板使用真实 ThinkPHP 编译器，生产 MySQL 与真机仍需联调。
+
+诊断日志现在只隐藏密码、token、密钥及 Authorization 凭证；其他已采集内容（账号、手机号、邮箱、坐标、URL、错误信息和换行）原样保留。不会因此新增请求正文或坐标采集，容量与保留时间限制不变。历史已脱敏日志无法恢复，需要新版 App 重新复现；额外测试命令：`php addons/checkin/tests/diagnostic_redaction.php`。
