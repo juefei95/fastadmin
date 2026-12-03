@@ -6,6 +6,7 @@ use addons\wallet\library\Wallet;
 use app\common\library\Menu;
 use app\admin\model\AuthRule;
 use think\Db;
+use addons\checkin\library\Schema;
 
 class Checkin extends Addons
 {
@@ -48,10 +49,12 @@ class Checkin extends Addons
         }
     }
 
-    public function install() { Menu::create(self::menu()); return true; }
+    public function install() { Schema::ensure(); Menu::create(self::menu()); return true; }
+    public function upgrade() { Schema::ensure(); return true; }
     public function uninstall() { Menu::delete('checkin'); return true; }
     public function enable()
     {
+        Schema::ensure();
         $root = AuthRule::getByName('checkin');
         if (!$root) {
             Menu::create(self::menu());

@@ -1,5 +1,7 @@
 # 旧版打卡小程序兼容插件
 
+从 2.0.8 起，安装、升级以及“停用后重新启用”都会检查并补齐旧版签到表的缺失表和字段，同时检查其依赖的 checkin 共享业务表（含诊断表）。需要配套部署 checkin 2.0.8 或更高版本。补全只处理缺失结构，不删除或覆盖已有数据，不改变已有字段类型；失败会中止并显示错误。历史业务数据迁移仍按下方独立指引执行。
+
 安装前先启用 `third`、`wallet` 插件。安装本插件后，在配置页填写**旧小程序**的 AppID 和 AppSecret；新小程序继续使用 `checkin` 插件自己的配置。不要把两个小程序的凭据填反。
 
 插件通过 `app_init` 和 `app_dispatch` 钩子，仅对旧小程序使用的 `/api/user/wechatregister`、`/api/user/checkin`、`/api/user/todayrewards`、`/api/user/claiminvitation`、`/api/user/adreward`、`/api/user/virtuallocation`、`/api/user/login`、`/api/user/index`、`/api/user/changeusername`、`/api/user/changepwdwithoutold` 开启并注册路由，无需修改主程序 `User.php`。FastAdmin 在启用或停用插件时会刷新生成的 `application/extra/addons.php` 钩子配置。微信登录使用 `fa_third` 的 `platform=wechat_legacy`，与新小程序的 `platform=wechat` 分开；首次登录会创建一条 FastAdmin 会员及钱包记录。无需修改 `fa_user` 的字段。旧接口的 `score` 映射为钱包金币，签到记录写入本插件的 `legacy_checkin_daily` 表。

@@ -4,6 +4,7 @@ namespace addons\checkinlegacy;
 use think\Addons;
 use app\common\library\Menu;
 use app\admin\model\AuthRule;
+use addons\checkin\library\Schema;
 
 class Checkinlegacy extends Addons
 {
@@ -57,8 +58,9 @@ class Checkinlegacy extends Addons
         Menu::refresh('checkinlegacy');
     }
 
-    public function install() { self::ensureMenu(); return true; }
+    public function install() { Schema::ensure('checkinlegacy'); self::ensureMenu(); return true; }
+    public function upgrade() { Schema::ensure('checkinlegacy'); return true; }
     public function uninstall() { Menu::delete('checkinlegacy'); return true; }
-    public function enable() { self::ensureMenu(); Menu::enable('checkinlegacy'); return true; }
+    public function enable() { Schema::ensure('checkinlegacy'); self::ensureMenu(); Menu::enable('checkinlegacy'); return true; }
     public function disable() { Menu::disable('checkinlegacy'); return true; }
 }
