@@ -1,0 +1,41 @@
+{include file="checkin/common/style" /}
+<div class="panel panel-default panel-intro checkin-page">
+    {:build_heading()}
+    <div class="panel-body">
+        {if condition="$tutorial.exists"}
+        <p>当前教程：<a href="{$tutorial.url|htmlentities}" target="_blank" rel="noopener">查看 PDF</a></p>
+        <p>文件大小：{$tutorial.size} KB　更新时间：{$tutorial.updated}（北京时间）</p>
+        {else /}
+        <p>尚未上传使用教程。</p>
+        {/if}
+        <hr>
+        <form id="tutorial-upload-form" method="post" enctype="multipart/form-data" action="{:url('checkin/tutorial/upload')}">
+            {:token()}
+            <div class="form-group">
+                <label for="tutorial-file">上传新版教程</label>
+                <input id="tutorial-file" class="form-control" type="file" name="file" accept=".pdf,application/pdf" required>
+                <p class="help-block">仅支持 PDF，最大 10MB，并受服务器上传限制。上传后替换当前教程，支持远程教程的 App 下次打开时获取更新。</p>
+                <p class="help-block">如需追加页面，请保留前两页按钮的位置；第二个按钮固定在第二页。</p>
+            </div>
+            <button type="submit" class="btn btn-primary {:$auth->check('checkin/tutorial/upload')?'':'hide'}">上传并替换教程</button>
+        </form>
+    </div>
+</div>
+<script>
+(function () {
+    var form = document.getElementById('tutorial-upload-form');
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var file = form.elements.file.files[0];
+        if (!file || !/\.pdf$/i.test(file.name) || file.size < 1 || file.size > 10 * 1024 * 1024) {
+            alert('请选择不超过 10MB 的 PDF 文件'); return;
+        }
+        var button = form.querySelector('button');
+        button.disabled = true; button.textContent = '正在上传…';
+        fetch(form.action, {method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function (response) { return response.json(); })
+            .then(function (result) { alert(result.msg || (result.code === 1 ? '上传成功' : '上传失败')); location.reload(); })
+            .catch(function () { alert('请求失败，请刷新页面后重试'); location.reload(); });
+    });
+})();
+</script>
