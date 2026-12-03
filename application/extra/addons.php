@@ -37,6 +37,7 @@ return array (
       0 => 'cms',
       1 => 'code2yellow',
       2 => 'remotecontrol',
+      3 => 'wallet',
     ),
     'action_begin' => 
     array (

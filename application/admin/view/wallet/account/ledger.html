@@ -36,20 +36,21 @@
       <a class="btn btn-default" href="{:url('wallet/account/ledger')}">清空</a>
     </form>
     <div class="table-responsive"><table class="table table-striped table-bordered table-hover wallet-table">
-      <thead><tr><th>流水 ID</th><th>时间</th><th>用户 ID</th><th>用户名</th><th>币种</th><th>类型</th><th>变动</th><th>变动前</th><th>变动后</th><th>原因</th><th>来源</th></tr></thead>
+      <thead><tr><th>流水 ID</th><th>时间</th><th>用户 ID</th><th>用户名</th><th>币种</th><th>类型</th><th>App 版本</th><th>变动</th><th>变动前</th><th>变动后</th><th>原因</th><th>来源</th></tr></thead>
       <tbody>
       {volist name="ledger" id="row"}
       <tr>
         <td><span class="wallet-id">#{$row.id}</span></td><td class="wallet-time">{$row.time_text}</td><td>{$row.user_id}</td>
         <td>{$row.username|htmlentities}</td><td>{$row.currency|htmlentities}</td>
         <td><span class="label label-{$row.type_color}">{$row.type_text|htmlentities}</span></td>
+        <td>{$row.app_version_text|htmlentities}</td>
         <td>{if condition="$row.amount gt 0"}<span class="wallet-in">+{$row.amount}</span>{else}<span class="wallet-out">{$row.amount}</span>{/if}</td>
         <td>{$row.before}</td><td>{$row.after}</td>
         <td>{$row.memo|htmlentities}</td>
         <td>{$row.source_type|htmlentities}{if condition="$row.source_id"} #{$row.source_id}{/if}</td>
       </tr>
       {/volist}
-      {empty name="ledger"}<tr><td colspan="11" class="text-center">暂无流水</td></tr>{/empty}
+      {empty name="ledger"}<tr><td colspan="12" class="text-center">暂无流水</td></tr>{/empty}
       </tbody>
     </table></div>
     {$pager}
