@@ -36,3 +36,5 @@ Android 首页推广：新安装自动建表。已安装站点运行 `php addons
 自动诊断只对已登录、已安装支持此功能的 App 有效；App 自身日志不能证明其他应用的位置结果。更新时应同步对用户说明临时问题诊断的数据用途。测试命令：`php addons/checkin/tests/diagnostics.php`、`php addons/checkin/tests/diagnostic_template.php`、`php addons/checkin/tests/menu_lifecycle.php`；逻辑测试采用内存数据库替身，模板使用真实 ThinkPHP 编译器，生产 MySQL 与真机仍需联调。
 
 诊断日志现在只隐藏密码、token、密钥及 Authorization 凭证；其他已采集内容（账号、手机号、邮箱、坐标、URL、错误信息和换行）原样保留。不会因此新增请求正文或坐标采集，容量与保留时间限制不变。历史已脱敏日志无法恢复，需要新版 App 重新复现；额外测试命令：`php addons/checkin/tests/diagnostic_redaction.php`。
+
+Android 使用教程：后台入口为“打卡签到管理 → 使用教程”，支持上传并替换不超过 10MB 的 PDF（另受 PHP 和网关上传限制）。更新已安装站点时，同步插件代码与 application/admin 下的教程控制器、视图，重新启用 checkin 插件以补充菜单；非超级管理员需分配 checkin/tutorial/index 和 checkin/tutorial/upload 权限。插件包已包含对应的后台控制器和视图。发布地址固定为 /uploads/checkin/usage_tutorial.pdf，public/uploads/checkin 目录需要 PHP 写入权限；该目录不受 Git 管理，部署时应保留。无需新增数据表或开放全站 PDF 上传。App 安装支持远程教程的版本后，每次打开教程读取后端文件，失败使用本地缓存或内置教程。追加页面时保留前两页按钮布局，第二个按钮固定在第二页。测试：php addons/checkin/tests/tutorial_pdf.php（需先放置一份真实教程 PDF）。

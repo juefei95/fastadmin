@@ -58,7 +58,7 @@ class Checkin extends Addons
         } else {
             if (($root['title'] ?? '') === '打卡管理') $root->save(['title' => '打卡签到管理']);
             $missing = [];
-            foreach ([['name' => 'checkin/user/index', 'title' => '打卡用户', 'ismenu' => 1], ['name' => 'checkin/recharge/createpackage', 'title' => '添加套餐', 'ismenu' => 0], ['name' => 'checkin/recharge/deletepackage', 'title' => '删除套餐', 'ismenu' => 0], self::verifyOrderRule(), self::closeOrderRule(), self::promotionMenu(), self::promotionSaveRule(), self::announcementMenu(), self::announcementSaveRule(), self::announcementResetRule(), self::diagnosticMenu(), self::diagnosticSaveRule(), self::configMenu()] as $rule) {
+            foreach ([['name' => 'checkin/user/index', 'title' => '打卡用户', 'ismenu' => 1], ['name' => 'checkin/recharge/createpackage', 'title' => '添加套餐', 'ismenu' => 0], ['name' => 'checkin/recharge/deletepackage', 'title' => '删除套餐', 'ismenu' => 0], self::verifyOrderRule(), self::closeOrderRule(), self::promotionMenu(), self::promotionSaveRule(), self::announcementMenu(), self::announcementSaveRule(), self::announcementResetRule(), self::diagnosticMenu(), self::diagnosticSaveRule(), self::tutorialMenu(), self::tutorialUploadRule(), self::configMenu()] as $rule) {
                 if (!AuthRule::getByName($rule['name'])) $missing[] = $rule;
             }
             if ($missing) { Menu::create($missing, 'checkin'); Menu::refresh('checkin'); }
@@ -88,6 +88,8 @@ class Checkin extends Addons
                 self::announcementResetRule(),
                 self::diagnosticMenu(),
                 self::diagnosticSaveRule(),
+                self::tutorialMenu(),
+                self::tutorialUploadRule(),
                 self::configMenu(),
             ],
         ]];
@@ -104,6 +106,9 @@ class Checkin extends Addons
 
     private static function diagnosticMenu() { return ['name' => 'checkin/diagnostic/index', 'title' => 'App 诊断', 'icon' => 'fa fa-stethoscope', 'ismenu' => 1]; }
     private static function diagnosticSaveRule() { return ['name' => 'checkin/diagnostic/save', 'title' => '设置 App 诊断', 'ismenu' => 0]; }
+
+    private static function tutorialMenu() { return ['name' => 'checkin/tutorial/index', 'title' => '使用教程', 'icon' => 'fa fa-file-pdf-o', 'ismenu' => 1]; }
+    private static function tutorialUploadRule() { return ['name' => 'checkin/tutorial/upload', 'title' => '上传使用教程', 'ismenu' => 0]; }
 
     private static function configMenu()
     {
