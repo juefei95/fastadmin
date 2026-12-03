@@ -152,7 +152,7 @@ return array (
     'name' => 'payment_wechat_enabled',
     'title' => '微信支付开关',
     'type' => 'switch',
-    'value' => '0',
+    'value' => '1',
     'content' => 
     array (
     ),

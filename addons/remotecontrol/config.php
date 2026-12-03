@@ -529,7 +529,7 @@ return array (
     'content' => 
     array (
     ),
-    'value' => 'https://frpapi.zhenhaiedu.top/api/remote/payment/notify',
+    'value' => 'https://wxdev2.zhenhaiedu.top/api/remote/payment/notify',
     'rule' => 'required;url',
     'msg' => '',
     'tip' => '填写公网回调基础地址，例如 https://example.com/api/remote/payment/notify；系统会自动追加 /wechat 或 /alipay。',
