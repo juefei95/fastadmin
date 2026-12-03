@@ -64,15 +64,15 @@ class RewardService
         });
     }
 
-    public static function virtualLocation($userId, $legacy = false)
+    public static function virtualLocation($userId, $legacy = false, $appVersion = null)
     {
         $type = $legacy ? 'legacy_virtual' : 'virtual_location';
-        return Db::transaction(function () use ($userId, $type) {
+        return Db::transaction(function () use ($userId, $type, $appVersion) {
             Db::name('wallet_account')->where('user_id', $userId)->where('currency', 'coin')->lock(true)->find();
             $recent = Db::name('wallet_ledger')->where('user_id', $userId)->where('currency', 'coin')
                 ->where('type', $type)->where('createtime', '>=', time() - 10800)->find();
             if ($recent) return ['score' => Wallet::balance($userId), 'deducted' => 0];
-            return ['score' => Wallet::change($userId, -2, $type, '虚拟定位'), 'deducted' => 2];
+            return ['score' => Wallet::change($userId, -2, $type, '虚拟定位', 'coin', null, null, $appVersion), 'deducted' => 2];
         });
     }
 }

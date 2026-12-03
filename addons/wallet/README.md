@@ -11,3 +11,5 @@
 从旧版本转换：先备份数据库，在 PHP 容器中运行 `php addons/wallet/migrate.php` 预览，再运行 `php addons/wallet/migrate.php --apply`。脚本将 `fa_user.score` 和 `fa_user_score_log` 复制到钱包表，不删除旧数据；再次运行不会重复复制。只迁移仍存在的会员，已删除会员的孤儿流水保留在旧表。
 
 打卡插件依赖本插件和第三方登录插件；它的转换脚本另见 `addons/checkin/README.md`。
+
+App 版本：钱包流水仅新增一个可空字段 `app_version varchar(32)`。已有站点应先执行 `php addons/wallet/app_version_schema.php --apply`，再部署依赖该字段的代码；重复执行不会修改现有记录。虚拟定位请求可传 `app_version`，扣费时作为快照写入；省略或格式无效时记录 NULL，不影响旧客户端扣费。后台“App 版本”列对未上报的虚拟定位记录显示“未知”，其他类型显示“—”。三小时内免重复扣费时不新增流水，也不修改原版本。插件包与站点目录的后台控制器、视图需同步更新。数据库集成验证：`php addons/wallet/tests/app_version.php`，测试数据全部回滚。

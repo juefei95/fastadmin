@@ -362,7 +362,7 @@ class Api extends BaseApi
         $isNewUser = (bool)Third::where('user_id', $userId)->where('platform', 'wechat')->where('apptype', 'miniapp')->find();
         if ($isNewUser) $this->ensureCheckinUser($userId);
         try {
-            $result = RewardService::virtualLocation($userId, !$isNewUser);
+            $result = RewardService::virtualLocation($userId, !$isNewUser, $this->request->post('app_version'));
         } catch (\Throwable $e) { $this->error($e->getMessage() === '余额不足' ? '金币不足' : '扣费失败'); }
         $this->success('操作成功', $result);
     }

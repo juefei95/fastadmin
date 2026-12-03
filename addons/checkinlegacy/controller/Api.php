@@ -130,7 +130,7 @@ class Api extends BaseApi
     {
         if (!$this->request->isPost()) $this->error('请求方法错误');
         try {
-            $result = RewardService::virtualLocation($this->legacyUserId(), true);
+            $result = RewardService::virtualLocation($this->legacyUserId(), true, $this->request->post('app_version'));
         } catch (\Throwable $e) { $this->error('虚拟定位失败：' . ($e->getMessage() === '余额不足' ? '当前金币不足2个，请先获得金币' : '系统异常')); }
         $this->success('虚拟定位成功', $result);
     }
