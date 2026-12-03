@@ -12,4 +12,4 @@
 
 打卡插件依赖本插件和第三方登录插件；它的转换脚本另见 `addons/checkin/README.md`。
 
-App 版本：钱包流水仅新增一个可空字段 `app_version varchar(32)`。已有站点应先执行 `php addons/wallet/app_version_schema.php --apply`，再部署依赖该字段的代码；重复执行不会修改现有记录。虚拟定位请求可传 `app_version`，扣费时作为快照写入；省略或格式无效时记录 NULL，不影响旧客户端扣费。后台“App 版本”列对未上报的虚拟定位记录显示“未知”，其他类型显示“—”。三小时内免重复扣费时不新增流水，也不修改原版本。插件包与站点目录的后台控制器、视图需同步更新。数据库集成验证：`php addons/wallet/tests/app_version.php`，测试数据全部回滚。
+App 版本：钱包流水仅新增一个可空字段 `app_version varchar(32)`。从 2.0.2 起，通过后台升级或重新启用钱包插件时会自动补齐该字段；重复安装到已有数据库也会检查补齐，新安装由 install.sql 创建。仅补字段，不修改已有余额或流水。直接覆盖代码而不经过插件生命周期时，仍需先执行 `php addons/wallet/app_version_schema.php --apply`；重复执行不会修改现有记录。虚拟定位请求可传 `app_version`，扣费时作为快照写入；省略或格式无效时记录 NULL，不影响旧客户端扣费。后台“App 版本”列对未上报的虚拟定位记录显示“未知”，其他类型显示“—”。三小时内免重复扣费时不新增流水，也不修改原版本。插件包与站点目录的后台控制器、视图需同步更新。回归验证：`php addons/wallet/tests/upgrade.php`；数据库集成验证：`php addons/wallet/tests/app_version.php`，测试数据全部回滚。
