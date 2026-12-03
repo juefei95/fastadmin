@@ -6,11 +6,13 @@ use app\admin\model\AuthRule;
 use think\Addons;
 use think\Cache;
 use think\Db;
+use addons\wallet\library\Schema;
 
 class Wallet extends Addons
 {
     public function install()
     {
+        Schema::ensureAppVersion(true);
         $menu = self::menu();
         $root = AuthRule::getByName('wallet') ?: AuthRule::getByName('wallet/account');
         if (!$root) {
@@ -38,7 +40,8 @@ class Wallet extends Addons
     }
 
     public function uninstall() { Menu::delete('wallet'); return true; }
-    public function enable() { Menu::enable('wallet'); return true; }
+    public function enable() { Schema::ensureAppVersion(); Menu::enable('wallet'); return true; }
+    public function upgrade() { Schema::ensureAppVersion(); return true; }
     public function disable() { Menu::disable('wallet'); return true; }
 
     private static function menu()
