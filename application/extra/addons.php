@@ -28,16 +28,18 @@ return array (
       0 => 'checkin',
       1 => 'wallet',
     ),
+    'upgrade' => 
+    array (
+      0 => 'checkin',
+      1 => 'checkinlegacy',
+      2 => 'cms',
+      3 => 'code2yellow',
+      4 => 'remotecontrol',
+      5 => 'wallet',
+    ),
     'app_dispatch' => 
     array (
       0 => 'checkinlegacy',
-    ),
-    'upgrade' => 
-    array (
-      0 => 'cms',
-      1 => 'code2yellow',
-      2 => 'remotecontrol',
-      3 => 'wallet',
     ),
     'action_begin' => 
     array (
