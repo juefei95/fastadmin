@@ -28,6 +28,14 @@ namespace {
     $plugin = new \addons\checkin\Checkin();
     try {
         $plugin->install();
+        foreach (['checkin/tutorial/index', 'checkin/tutorial/upload'] as $rule) {
+            if (empty(\app\common\library\Menu::$rules[$rule])) throw new \RuntimeException('missing tutorial rule on install: ' . $rule);
+        }
+        unset(\app\common\library\Menu::$rules['checkin/tutorial/index'], \app\common\library\Menu::$rules['checkin/tutorial/upload']);
+        $plugin->enable();
+        foreach (['checkin/tutorial/index', 'checkin/tutorial/upload'] as $rule) {
+            if (empty(\app\common\library\Menu::$rules[$rule])) throw new \RuntimeException('missing tutorial rule on upgrade: ' . $rule);
+        }
         $plugin->disable();
         $plugin->enable();
         unset(\app\common\library\Menu::$rules['checkin/user/index']);
