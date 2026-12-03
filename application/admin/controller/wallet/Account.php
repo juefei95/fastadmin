@@ -23,7 +23,7 @@ class Account extends Backend
         }
         $query = Db::name('wallet_ledger')->alias('l')
             ->join('__USER__ u', 'u.id=l.user_id', 'LEFT')
-            ->field('l.id,l.user_id,l.currency,l.amount,l.`before`,l.`after`,l.type,l.memo,l.source_type,l.source_id,l.createtime,u.username,u.nickname')
+            ->field('l.id,l.user_id,l.currency,l.amount,l.`before`,l.`after`,l.type,l.memo,l.app_version,l.source_type,l.source_id,l.createtime,u.username,u.nickname')
             ->where('l.currency', $currency);
         if ($userId) $query->where('l.user_id', $userId);
         if ($type !== '') $query->where('l.type', $type);
@@ -35,6 +35,7 @@ class Account extends Backend
             $row['time_text'] = date('Y-m-d H:i:s', (int)$row['createtime']);
             $row['type_text'] = $typeNames[$row['type']] ?? $row['type'];
             $row['type_color'] = $typeColors[$row['type']] ?? 'default';
+            $row['app_version_text'] = in_array($row['type'], ['virtual_location', 'legacy_virtual'], true) ? ($row['app_version'] ?: '未知') : '—';
         }
         unset($row);
         $this->view->assign('ledger', $rows);

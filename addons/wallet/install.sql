@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS `__PREFIX__wallet_ledger` (
   `source_type` varchar(32) DEFAULT NULL,
   `source_id` bigint unsigned DEFAULT NULL,
   `memo` varchar(100) NOT NULL DEFAULT '',
+  `app_version` varchar(32) DEFAULT NULL COMMENT '扣费时客户端上报的App版本',
   `createtime` bigint NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `source` (`source_type`,`source_id`),
