@@ -1,5 +1,7 @@
 # 打卡插件
 
+从 2.0.8 起，安装、后台升级以及“停用后重新启用”都会自动检查本插件 install.sql 中的表和字段：缺表则创建，缺字段则追加，包括 App 诊断、公告、推广和充值相关表。不删除或覆盖已有数据，不修改已有字段类型，也不自动补建已有表的索引；重新启用时不执行初始化 INSERT，因此不会恢复已删除的默认套餐。数据库补全失败会明确报错并中止启用，不会显示成功。自动结构补全不替代历史业务数据的迁移或补录；下方手工建表脚本可用于旧版本或单独维护。验证：php addons/checkin/tests/menu_lifecycle.php；php addons/checkin/tests/schema_database.php（使用随机前缀隔离表并在结束时清理）。
+
 打卡用户：仅新版小程序绑定的会员会加入 `checkin_user`；首次新版微信登录或使用打卡业务时自动建立关系，后台“打卡签到管理 → 打卡用户”可查询。共用会员状态不等于独立的打卡服务封禁状态。已安装的插件请先运行 `php addons/checkin/migrate_checkin_users.php` 预览已有绑定数量，再运行 `php addons/checkin/migrate_checkin_users.php --apply` 创建表并补录，重复执行不会覆盖已有关系。更新插件时需同步后台控制器和视图，重新启用插件补充菜单；加入时间对历史用户使用第三方绑定创建时间。
 
 会员通过后台或会员接口删除后会同步移除打卡用户关系；签到及充值历史不在此处删除。启用更新后的插件以刷新钩子。历史孤立关系可用 `php addons/checkin/cleanup_orphan_users.php` 预览，确认后添加 `--apply` 清理。
