@@ -18,9 +18,16 @@ class Api extends BaseApi
             $this->success('', ['nickname' => $name === $user->username ? '' : $name, 'avatar' => $user->getData('avatar') ? cdnurl($user->getData('avatar'), true) : '']);
         }
         $nickname = trim($this->request->post('nickname', '', null));
-        if (!mb_check_encoding($nickname, 'UTF-8') || mb_strlen($nickname, 'UTF-8') < 1 || mb_strlen($nickname, 'UTF-8') > 20 || preg_match('/[\x00-\x1F\x7F<>]/u', $nickname) || preg_match('/https?:\/\/|www\./i', $nickname)) $this->error('昵称须为1至20个字符，不能包含链接或特殊控制字符');
         $file = $this->request->file('avatar');
-        $avatar = null;
+        $wechatAvatar = trim($this->request->post('avatar_url', '', null));
+        if ($wechatAvatar !== '') {
+            $parts = parse_url($wechatAvatar);
+            if (strlen($wechatAvatar) > 2048 || !$parts || ($parts['scheme'] ?? '') !== 'https' || !in_array(strtolower($parts['host'] ?? ''), ['thirdwx.qlogo.cn', 'wx.qlogo.cn'], true) || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) || isset($parts['fragment']) || preg_match('/[\x00-\x20\x7f]/', $wechatAvatar)) $this->error('微信头像地址无效');
+        }
+        if ($nickname === '' && !$file && $wechatAvatar === '') $this->error('请填写昵称或选择头像');
+        if ($nickname !== '' && (!mb_check_encoding($nickname, 'UTF-8') || mb_strlen($nickname, 'UTF-8') > 20 || preg_match('/[\x00-\x1F\x7F<>]/u', $nickname) || preg_match('/https?:\/\/|www\./i', $nickname))) $this->error('昵称须为1至20个字符，不能包含链接或特殊控制字符');
+        // 仅保存微信头像地址，不在服务器请求用户提供的 URL。
+        $avatar = $wechatAvatar !== '' ? $wechatAvatar : null;
         $target = null;
         if ($file) {
             $info = $file->getInfo();
@@ -44,14 +51,16 @@ class Api extends BaseApi
             $avatar = '/uploads/meowavatar/' . $filename;
         }
         try {
-            $changes = ['nickname' => $nickname];
+            $changes = [];
+            if ($nickname !== '') $changes['nickname'] = $nickname;
             if ($avatar !== null) $changes['avatar'] = $avatar;
             Db::name('user')->where('id', $uid)->update($changes);
         } catch (\Exception $e) {
             if ($target && is_file($target)) @unlink($target);
             $this->error('资料保存失败');
         }
-        $this->success('资料已保存', ['nickname'=>$nickname, 'avatar'=>$avatar === null ? ($user->getData('avatar') ? cdnurl($user->getData('avatar'), true) : '') : cdnurl($avatar, true)]);
+        $savedName = $nickname !== '' ? $nickname : ((string)$user->nickname === (string)$user->username ? '' : (string)$user->nickname);
+        $this->success('资料已保存', ['nickname'=>$savedName, 'avatar'=>$avatar === null ? ($user->getData('avatar') ? cdnurl($user->getData('avatar'), true) : '') : cdnurl($avatar, true)]);
     }
     public function progress()
     {
@@ -124,6 +133,7 @@ class Api extends BaseApi
             $this->error('微信登录失败，请重试');
         }
         $openid = $data['openid'];
+        $isNew = false;
         $player = Db::name('meow_player')->where('openid', $openid)->find();
         if (!$player) {
             Db::startTrans();
@@ -131,6 +141,7 @@ class Api extends BaseApi
                 if (!$this->auth->register('wx_' . bin2hex(random_bytes(12)), Random::alnum(32))) throw new \Exception('创建用户失败');
                 Db::name('meow_player')->insert(['user_id'=>$this->auth->id, 'openid'=>$openid, 'createtime'=>time()]);
                 Db::commit();
+                $isNew = true;
             } catch (\Exception $e) {
                 Db::rollback();
                 $this->auth->logout();
@@ -143,6 +154,6 @@ class Api extends BaseApi
             $user = \app\common\model\User::get($player['user_id']);
             if (!$user || $user->status !== 'normal' || !$this->auth->direct($player['user_id'])) $this->error('用户不可登录');
         }
-        $this->success('登录成功', ['user'=>$this->auth->getUserinfo()]);
+        $this->success('登录成功', ['user'=>$this->auth->getUserinfo(), 'is_new'=>$isNew]);
     }
 }
