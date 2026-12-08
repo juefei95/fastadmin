@@ -153,6 +153,11 @@ class Api extends BaseApi
         if (!preg_match('/^[0-9A-Za-z_]{3,30}$/', $username)) $this->error('用户名不可使用');
         $user = $this->auth->getUser();
         if (User::where('username', $username)->where('id', '<>', $user->id)->find()) $this->error('用户名已存在');
+        // Auth::login resolves phone-shaped accounts through the mobile field.
+        if (preg_match('/^1\d{10}$/', $username)) {
+            if (User::where('mobile', $username)->where('id', '<>', $user->id)->find()) $this->error('手机号已存在');
+            $user->mobile = $username;
+        }
         $user->username = $username;
         $user->save();
         $this->success('修改用户名成功');
