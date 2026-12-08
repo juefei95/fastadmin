@@ -4,6 +4,7 @@ namespace addons\checkin\controller;
 use addons\wallet\library\Wallet;
 use addons\checkin\library\SpringFestival;
 use addons\checkin\library\RewardService;
+use addons\checkin\library\RewardConfig;
 use addons\checkin\library\RechargeQuery;
 use addons\third\library\Service;
 use addons\third\model\Third;
@@ -111,7 +112,11 @@ class Api extends BaseApi
         } else {
             // Service creates a FastAdmin user and its fa_third binding for a new miniapp OpenID.
             // Do not pass unionid here: Service otherwise reuses an unrelated WeChat app's binding.
-            $ok = Service::connect('wechat', ['openid' => $openid, 'apptype' => 'miniapp']);
+            try {
+                $ok = RewardService::registerMiniapp($openid, false);
+            } catch (\Throwable $e) {
+                $this->error('微信注册失败，请重试');
+            }
         }
         if (!$ok) $this->error('微信登录失败');
         $this->ensureCheckinUser((int)$this->auth->id);
@@ -281,20 +286,9 @@ class Api extends BaseApi
         $this->success('修改密码成功');
     }
 
-    private function getRewardConfig()
-    {
-        $config = get_addon_config('checkin') ?: [];
-        $defaults = ['weekday_reward' => 1, 'weekend_reward' => 2, 'holiday_reward' => 3];
-        foreach ($defaults as $key => $default) {
-            $value = isset($config[$key]) ? (string)$config[$key] : '';
-            $defaults[$key] = ctype_digit($value) && (int)$value > 0 ? (int)$value : $default;
-        }
-        return $defaults;
-    }
-
     public function rewardconfig()
     {
-        $this->success('', $this->getRewardConfig());
+        $this->success('', RewardConfig::get());
     }
 
     public function checkinstatus()
@@ -314,12 +308,7 @@ class Api extends BaseApi
     {
         if (!$this->request->isPost()) $this->error('请求方法错误');
         $userId = $this->miniappUserId();
-        $date = date('Y-m-d');
-        $day = (int)date('N');
-        $monthDay = date('m-d');
-        $holiday = $monthDay === '01-01' || $monthDay === '05-01' || ($monthDay >= '10-01' && $monthDay <= '10-07') || SpringFestival::contains($date);
-        $rewards = $this->getRewardConfig();
-        $reward = $holiday ? $rewards['holiday_reward'] : ($day >= 6 ? $rewards['weekend_reward'] : $rewards['weekday_reward']);
+        $reward = RewardConfig::dailyReward();
         // Reward is calculated by the server; a client-supplied amount is never trusted.
         try {
             $score = RewardService::checkin($userId, $reward);
@@ -341,9 +330,10 @@ class Api extends BaseApi
         if (!$this->request->isPost()) $this->error('请求方法错误');
         $userId = $this->miniappUserId();
         try {
-            $score = RewardService::adReward($userId, (int)$this->request->post('addscorenum', 0));
+            $amount = RewardConfig::get()['ad_reward'];
+            $score = RewardService::adReward($userId, $amount);
         } catch (\InvalidArgumentException $e) { $this->error($e->getMessage()); }
-        $this->success('奖励发放成功', ['score' => $score]);
+        $this->success('奖励发放成功', ['score' => $score, 'reward' => $amount]);
     }
 
     public function claiminvitation()

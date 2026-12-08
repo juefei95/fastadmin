@@ -14,6 +14,7 @@ class Checkinlegacy extends Addons
             'index' => 'index',
             'login' => 'accountlogin',
             'wechatregister' => 'wechatregister',
+            'rewardconfig' => 'rewardconfig',
             'checkin' => 'checkin',
             'todayrewards' => 'todayrewards',
             'claiminvitation' => 'claiminvitation',
@@ -55,11 +56,19 @@ class Checkinlegacy extends Addons
         if (!AuthRule::getByName('checkinlegacy/user/index')) {
             Menu::create([['name' => 'checkinlegacy/user/index', 'title' => '旧版打卡用户', 'ismenu' => 1]], 'checkinlegacy');
         }
+        if (!AuthRule::getByName('checkinlegacy/config')) {
+            Menu::create([self::configMenu()], 'checkinlegacy');
+        }
         Menu::refresh('checkinlegacy');
     }
 
+    private static function configMenu()
+    {
+        return ['name' => 'checkinlegacy/config', 'title' => '插件配置', 'icon' => 'fa fa-cog', 'url' => 'addon/config?name=checkinlegacy', 'menutype' => 'dialog', 'ismenu' => 1];
+    }
+
     public function install() { Schema::ensure('checkinlegacy'); self::ensureMenu(); return true; }
-    public function upgrade() { Schema::ensure('checkinlegacy'); return true; }
+    public function upgrade() { Schema::ensure('checkinlegacy'); self::ensureMenu(); return true; }
     public function uninstall() { Menu::delete('checkinlegacy'); return true; }
     public function enable() { Schema::ensure('checkinlegacy'); self::ensureMenu(); Menu::enable('checkinlegacy'); return true; }
     public function disable() { Menu::disable('checkinlegacy'); return true; }

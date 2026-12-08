@@ -5,13 +5,14 @@ use addons\third\library\Service;
 use addons\third\model\Third;
 use addons\wallet\library\Wallet;
 use addons\checkin\library\RewardService;
+use addons\checkin\library\RewardConfig;
 use app\common\controller\Api as BaseApi;
 use app\common\model\User;
 use fast\Http;
 
 class Api extends BaseApi
 {
-    protected $noNeedLogin = ['wechatregister', 'accountlogin'];
+    protected $noNeedLogin = ['wechatregister', 'accountlogin', 'rewardconfig'];
     protected $noNeedRight = '*';
 
     private function legacyUserId()
@@ -70,7 +71,11 @@ class Api extends BaseApi
             $ok = $this->auth->direct($user->id);
         } else {
             // A distinct platform keeps the old and new miniapps' identities separate.
-            $ok = Service::connect('wechat_legacy', ['openid' => $openid, 'apptype' => 'miniapp']);
+            try {
+                $ok = RewardService::registerMiniapp($openid, true);
+            } catch (\Throwable $e) {
+                $this->error('微信注册失败，请重试');
+            }
         }
         if (!$ok) $this->error('微信登录失败');
         $info = $this->auth->getUserinfo();
@@ -85,11 +90,16 @@ class Api extends BaseApi
         ]]);
     }
 
+    public function rewardconfig()
+    {
+        $this->success('', RewardConfig::get(true));
+    }
+
     public function checkin()
     {
         if (!$this->request->isPost()) $this->error('请求方法错误');
         $userId = $this->legacyUserId();
-        $reward = (int)$this->request->post('addscorenum', 0);
+        $reward = RewardConfig::dailyReward(true);
         try {
             $score = RewardService::checkin($userId, $reward, true);
         } catch (\InvalidArgumentException $e) {
@@ -98,7 +108,7 @@ class Api extends BaseApi
             if (RewardService::checkedToday($userId, true)) $this->error('今日已签到');
             $this->error('签到失败');
         }
-        $this->success('签到成功', ['score' => $score]);
+        $this->success('签到成功', ['score' => $score, 'reward' => $reward]);
     }
 
     public function todayrewards()
@@ -110,11 +120,11 @@ class Api extends BaseApi
     {
         if (!$this->request->isPost()) $this->error('请求方法错误');
         $userId = $this->legacyUserId();
-        $amount = (int)$this->request->post('addscorenum', 0);
+        $amount = RewardConfig::get(true)['ad_reward'];
         try {
             $score = RewardService::adReward($userId, $amount, true);
         } catch (\InvalidArgumentException $e) { $this->error($e->getMessage()); }
-        $this->success('奖励发放成功', ['score' => $score]);
+        $this->success('奖励发放成功', ['score' => $score, 'reward' => $amount]);
     }
 
     public function claiminvitation()
