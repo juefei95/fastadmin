@@ -65,6 +65,17 @@ namespace {
         $legacy = new \addons\checkinlegacy\Checkinlegacy();
         $legacy->install(); $legacy->upgrade(); $legacy->disable(); $legacy->enable();
         if (array_slice(\addons\checkin\library\Schema::$calls, -3) !== ['checkinlegacy', 'checkinlegacy', 'checkinlegacy']) throw new \RuntimeException('legacy lifecycle skipped schema repair');
+        if (empty(\app\common\library\Menu::$rules['checkinlegacy/config'])) throw new \RuntimeException('missing legacy config menu on install');
+        unset(\app\common\library\Menu::$rules['checkinlegacy/config']);
+        $legacy->upgrade();
+        if (empty(\app\common\library\Menu::$rules['checkinlegacy/config'])) throw new \RuntimeException('upgrade did not repair legacy config menu');
+        unset(\app\common\library\Menu::$rules['checkinlegacy/config']);
+        $legacy->disable(); $legacy->enable(); $legacy->enable();
+        if (empty(\app\common\library\Menu::$rules['checkinlegacy/config'])) throw new \RuntimeException('enable did not repair legacy config menu');
+        $configMenu = new \ReflectionMethod($legacy, 'configMenu');
+        $configMenu->setAccessible(true);
+        $rule = $configMenu->invoke(null);
+        if ($rule['url'] !== 'addon/config?name=checkinlegacy' || $rule['menutype'] !== 'dialog') throw new \RuntimeException('legacy config menu targets the wrong plugin');
         foreach ([[$plugin, 'checkin'], [$legacy, 'checkinlegacy']] as [$instance, $name]) {
             $instance->disable();
             \addons\checkin\library\Schema::$fail = true;

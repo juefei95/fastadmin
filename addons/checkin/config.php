@@ -86,7 +86,7 @@ return array (
     'name' => 'initial_coin',
     'title' => '新会员初始金币',
     'type' => 'number',
-    'value' => '10',
+    'value' => '5',
     'content' => 
     array (
     ),
@@ -194,5 +194,33 @@ return array (
     'ok' => '',
     'extend' => '',
     'group' => '微信支付',
+  ),
+  12 =>
+  array (
+    'name' => 'ad_reward',
+    'title' => '观看视频奖励金币',
+    'type' => 'number',
+    'value' => '1',
+    'content' => array (),
+    'rule' => 'required;integer;range(1~1000000)',
+    'msg' => '',
+    'tip' => '每次完整观看视频后发放，由服务端决定金额',
+    'ok' => '',
+    'extend' => 'min="1" max="1000000" step="1"',
+    'group' => '金币奖励',
+  ),
+  13 =>
+  array (
+    'name' => 'invite_reward',
+    'title' => '邀请好友奖励金币',
+    'type' => 'number',
+    'value' => '1',
+    'content' => array (),
+    'rule' => 'required;integer;range(1~1000000)',
+    'msg' => '',
+    'tip' => '好友首次打开并登录后发给邀请人，每个受邀会员只奖励一次',
+    'ok' => '',
+    'extend' => 'min="1" max="1000000" step="1"',
+    'group' => '金币奖励',
   ),
 );

@@ -14,9 +14,9 @@
 
 待支付微信订单也可在后台点击“关闭订单”：微信确认关闭后更新本地状态；若订单已支付则核对并结算，无法确认时保留订单。更新后重新启用插件添加 `checkin/recharge/closeorder` 权限，非超级管理员需分配该权限。
 
-分享与广告奖励：`POST /addons/checkin/api/todayrewards` 返回今天的签到、广告和邀请奖励；`POST /addons/checkin/api/adreward` 发放广告奖励；`POST /addons/checkin/api/claiminvitation` 为首次受邀会员给邀请者发放 5 金币。这些逻辑由 `library/RewardService.php` 统一实现，旧接口插件只调用此服务并适配旧响应。
+分享与广告奖励：`POST /addons/checkin/api/todayrewards` 返回今天的签到、广告和邀请奖励；`POST /addons/checkin/api/adreward` 发放广告奖励；`POST /addons/checkin/api/claiminvitation` 按本插件 invite_reward 配置为首次受邀会员的邀请者发放金币。这些逻辑由 `library/RewardService.php` 统一实现，旧接口插件只调用此服务并适配旧响应。
 
-依赖 `wallet` 和 `third` 插件。微信小程序登录通过微信 `code` 获取 OpenID，以 `fa_third` 中的 `platform=wechat`、`apptype=miniapp` 绑定 FastAdmin 会员；首次登录由 `third` 插件创建会员及绑定，后续登录复用绑定。无需在 `fa_user` 增加 `wechatopenid` 字段。金币由钱包插件管理。配置页可设置微信小程序 AppID 与 AppSecret，未设置时兼容原站点配置。新会员初始金币也可在插件配置页设置，默认 0，仅在新会员注册时发放到钱包并记录流水，不改变已有会员余额。
+依赖 `wallet` 和 `third` 插件。微信小程序登录通过微信 `code` 获取 OpenID，以 `fa_third` 中的 `platform=wechat`、`apptype=miniapp` 绑定 FastAdmin 会员；首次登录由 `third` 插件创建会员及绑定，后续登录复用绑定。无需在 `fa_user` 增加 `wechatopenid` 字段。金币由钱包插件管理。配置页可设置微信小程序 AppID 与 AppSecret，未设置时兼容原站点配置。新会员初始金币也可在插件配置页设置，默认 5，仅在本小程序首次注册时发放到钱包并记录流水，不改变已有会员余额。
 
 接口：`POST /addons/checkin/api/login` 传微信 `code`；`POST /addons/checkin/api/accountlogin` 用用户名和密码重新登录；`POST /addons/checkin/api/changeusername`、`POST /addons/checkin/api/changepwdwithoutold` 用于已登录会员设置账号和密码；`POST /addons/checkin/api/checkin` 每天一次；`GET /addons/checkin/api/checkinstatus` 返回当前会员今天的签到奖励和钱包余额，供多设备同步；`GET /addons/checkin/api/rewardconfig` 返回三档签到奖励，供小程序展示；`POST /addons/checkin/api/virtuallocation` 扣 2 金币、3 小时内不重复扣。签到奖励在插件配置页分别设置工作日、周末和指定节日的金币数。指定节日为元旦、农历正月初一至初七、劳动节当天及国庆 1 至 7 日，优先于周末；实际发放由服务端按同一配置计算，客户端传来的奖励数不参与计算。春节日期使用香港天文台公历农历对照表生成的 2026–2100 年离线数据；更新数据可运行 `addons/checkin/tools/generate_spring_festival_dates.ps1`。
 
@@ -40,3 +40,9 @@ Android 首页推广：新安装自动建表。已安装站点运行 `php addons
 诊断日志现在只隐藏密码、token、密钥及 Authorization 凭证；其他已采集内容（账号、手机号、邮箱、坐标、URL、错误信息和换行）原样保留。不会因此新增请求正文或坐标采集，容量与保留时间限制不变。历史已脱敏日志无法恢复，需要新版 App 重新复现；额外测试命令：`php addons/checkin/tests/diagnostic_redaction.php`。
 
 Android 使用教程：后台入口为“打卡签到管理 → 使用教程”，支持上传并替换不超过 10MB 的 PDF（另受 PHP 和网关上传限制）。更新已安装站点时，同步插件代码与 application/admin 下的教程控制器、视图，重新启用 checkin 插件以补充菜单；非超级管理员需分配 checkin/tutorial/index 和 checkin/tutorial/upload 权限。插件包已包含对应的后台控制器和视图。发布地址固定为 /uploads/checkin/usage_tutorial.pdf，public/uploads/checkin 目录需要 PHP 写入权限；该目录不受 Git 管理，部署时应保留。无需新增数据表或开放全站 PDF 上传。App 安装支持远程教程的版本后，每次打开教程读取后端文件，失败使用本地缓存或内置教程。追加页面时保留前两页按钮布局，第二个按钮固定在第二页。测试：php addons/checkin/tests/tutorial_pdf.php（需先放置一份真实教程 PDF）。
+
+## 金币奖励配置
+
+注册赠送、工作日/周末/节日签到、观看视频和邀请好友奖励均读取本插件自己的配置。默认注册赠送 5 金币、视频 1 金币、邀请 1 金币；签到保留本插件的配置值。修改配置仅影响后续奖励，不改变已有余额或流水。注册奖励只在本小程序首次建号的事务中发放，不通过通用会员注册钩子赠送，避免两个插件重复发放。
+
+`rewardconfig` 仅公开六个奖励金额，不返回微信或支付凭据。签到及视频响应增加 `reward` 实际发放金额；客户端传入的奖励金额不参与计算。节日按北京时间和春节农历日期判断。旧接口配置地址为 POST `/api/user/rewardconfig`，新小程序继续使用 checkin 插件的 `rewardconfig` 接口。

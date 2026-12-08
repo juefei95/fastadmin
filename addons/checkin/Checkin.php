@@ -39,15 +39,9 @@ class Checkin extends Addons
         if ((int)$userId > 0) Db::name('checkin_user')->where('user_id', (int)$userId)->delete();
     }
 
-    public function userRegisterSuccessed(\app\common\model\User $user)
-    {
-        $config = get_addon_config('checkin') ?: [];
-        $value = isset($config['initial_coin']) ? (string)$config['initial_coin'] : '0';
-        $amount = ctype_digit($value) ? (int)$value : 0;
-        if ($amount > 0) {
-            Wallet::change($user->id, $amount, 'registration', '新会员初始金币');
-        }
-    }
+    // Keep the hook callable for installations with cached hook registrations.
+    // Miniapp registration now grants coins inside RewardService::registerMiniapp.
+    public function userRegisterSuccessed(\app\common\model\User $user) {}
 
     public function install() { Schema::ensure(); Menu::create(self::menu()); return true; }
     public function upgrade() { Schema::ensure(); return true; }

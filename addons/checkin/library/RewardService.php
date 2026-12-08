@@ -15,9 +15,27 @@ class RewardService
             : ['daily' => 'checkin_daily', 'checkin' => 'checkin', 'ad' => 'checkin_ad', 'invite' => 'checkin_invite', 'platform' => 'wechat'];
     }
 
+    public static function registerMiniapp($openid, $legacy = false)
+    {
+        return Db::transaction(function () use ($openid, $legacy) {
+            $platform = self::types($legacy)['platform'];
+            if (!\addons\third\library\Service::connect($platform, ['openid' => $openid, 'apptype' => 'miniapp'])) {
+                throw new \RuntimeException('微信注册失败');
+            }
+            $userId = (int)\app\common\library\Auth::instance()->id;
+            $amount = RewardConfig::get($legacy)['initial_coin'];
+            $type = $legacy ? 'legacy_register' : 'checkin_register';
+            Db::name('user')->where('id', $userId)->lock(true)->find();
+            if ($amount > 0 && !Db::name('wallet_ledger')->where('source_type', $type)->where('source_id', $userId)->find()) {
+                Wallet::change($userId, $amount, $type, '新会员初始金币', 'coin', $type, $userId);
+            }
+            return true;
+        });
+    }
+
     public static function checkin($userId, $reward, $legacy = false)
     {
-        if ($reward < 1 || ($legacy && $reward > 10)) throw new \InvalidArgumentException('签到奖励无效');
+        if ($reward < 1) throw new \InvalidArgumentException('签到奖励无效');
         $types = self::types($legacy);
         $date = date('Y-m-d');
         return Db::transaction(function () use ($userId, $reward, $types, $date) {
@@ -44,7 +62,7 @@ class RewardService
 
     public static function adReward($userId, $amount, $legacy = false)
     {
-        if ($amount < 1 || $amount > 10) throw new \InvalidArgumentException('广告奖励无效');
+        $amount = RewardConfig::get($legacy)['ad_reward'];
         $type = self::types($legacy)['ad'];
         return Db::transaction(function () use ($userId, $amount, $type) {
             return Wallet::change($userId, $amount, $type, '观看视频广告');
@@ -55,11 +73,12 @@ class RewardService
     {
         if ($inviterId <= 0 || $inviterId === $visitorId) throw new \InvalidArgumentException('无效的邀请');
         $types = self::types($legacy);
-        return Db::transaction(function () use ($visitorId, $inviterId, $types) {
+        $amount = RewardConfig::get($legacy)['invite_reward'];
+        return Db::transaction(function () use ($visitorId, $inviterId, $types, $amount) {
             if (!User::get($inviterId) || !Third::where('user_id', $inviterId)->where('platform', $types['platform'])->where('apptype', 'miniapp')->find()) return false;
             Db::name('user')->where('id', $visitorId)->lock(true)->find();
             if (Db::name('wallet_ledger')->where('source_type', $types['invite'])->where('source_id', $visitorId)->find()) return false;
-            Wallet::change($inviterId, 5, $types['invite'], '邀请好友:' . $visitorId, 'coin', $types['invite'], $visitorId);
+            Wallet::change($inviterId, $amount, $types['invite'], '邀请好友:' . $visitorId, 'coin', $types['invite'], $visitorId);
             return true;
         });
     }
