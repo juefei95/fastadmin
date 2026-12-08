@@ -84,6 +84,18 @@ return array (
     array (
       0 => 'third',
     ),
+    'sms_send' => 
+    array (
+      0 => 'txsms',
+    ),
+    'sms_notice' => 
+    array (
+      0 => 'txsms',
+    ),
+    'sms_check' => 
+    array (
+      0 => 'txsms',
+    ),
   ),
   'route' => 
   array (
