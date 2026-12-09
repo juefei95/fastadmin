@@ -11,6 +11,18 @@
 .wallet-ledger .wallet-out{color:#d9534f;font-weight:700}
 .wallet-ledger .wallet-id{color:#67809c;font-weight:600}
 .wallet-ledger .wallet-time{color:#66788a;white-space:nowrap}
+.wallet-ledger .wallet-stats-dialog{width:1100px;max-width:calc(100% - 20px)}
+.wallet-ledger .wallet-stats-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.wallet-ledger .wallet-stats-controls label{margin:0;font-weight:normal}
+.wallet-ledger .wallet-stats-type{display:inline-block;width:auto;max-width:100%}
+.wallet-ledger .wallet-stats-table{min-width:820px}
+.wallet-ledger .wallet-stats-today .wallet-stats-dialog{width:720px}
+.wallet-ledger .wallet-stats-today .wallet-stats-table{min-width:0}
+.wallet-ledger .wallet-stats-table th,.wallet-ledger .wallet-stats-table td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wallet-ledger .wallet-stats-table th:first-child{text-align:left}
+.wallet-ledger .wallet-stats-table small{display:block;color:#66788a;font-weight:normal}
+.wallet-ledger .wallet-stats-table tfoot{background:#f3f7fb;font-weight:700}
+.wallet-ledger .wallet-stats-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;color:#66788a}
 </style>
 <div class="panel panel-default panel-intro wallet-ledger">
   {:build_heading()}
@@ -18,6 +30,8 @@
     <div class="wallet-toolbar">
       <a class="btn btn-primary" href="{:url('wallet/account/index')}"><i class="fa fa-arrow-left"></i> 会员钱包</a>
       <button type="button" class="btn btn-info" onclick="location.reload()"><i class="fa fa-refresh"></i> 刷新</button>
+      <button type="button" class="btn btn-success js-wallet-statistics" data-wallet-period="week"><i class="fa fa-bar-chart"></i> 近7天统计</button>
+      <button type="button" class="btn btn-info js-wallet-statistics" data-wallet-period="today"><i class="fa fa-calendar-check-o"></i> 今日统计</button>
     </div>
     <form class="form-inline wallet-filter" method="get" action="{:url('wallet/account/ledger')}">
       <div class="form-group">
@@ -54,5 +68,33 @@
       </tbody>
     </table></div>
     {$pager}
+  </div>
+  <div class="modal fade" id="wallet-statistics-modal" tabindex="-1" role="dialog" aria-labelledby="wallet-statistics-title">
+    <div class="modal-dialog wallet-stats-dialog" role="document"><div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="关闭"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="wallet-statistics-title">最近 7 天 · 类型统计</h4>
+      </div>
+      <div class="modal-body">
+        <div id="wallet-statistics-loading" class="text-center" role="status"><i class="fa fa-spinner fa-spin"></i> 正在统计…</div>
+        <div id="wallet-statistics-error" class="alert alert-danger" role="alert" hidden><span></span> <button type="button" class="btn btn-default btn-xs js-wallet-statistics">重试</button></div>
+        <div id="wallet-statistics-content" hidden>
+          <div class="wallet-stats-meta"><span id="wallet-statistics-range"></span><span id="wallet-statistics-scope"></span></div>
+          <div class="wallet-stats-controls">
+            <label for="wallet-statistics-type">类型 <select id="wallet-statistics-type" class="form-control wallet-stats-type"></select></label>
+            <div class="btn-group" role="group" aria-label="统计指标">
+              <button type="button" class="btn btn-primary" data-wallet-metric="counts" aria-pressed="true">流水笔数</button>
+              <button type="button" class="btn btn-default" data-wallet-metric="amounts" aria-pressed="false">金币净变动</button>
+            </div>
+          </div>
+          <div class="wallet-stats-meta"><span id="wallet-statistics-definition"></span><span id="wallet-statistics-total" aria-live="polite"></span></div>
+          <div class="table-responsive"><table class="table table-bordered table-striped wallet-table wallet-stats-table" aria-label="最近七天每日类型统计">
+            <thead></thead><tbody></tbody><tfoot></tfoot>
+          </table></div>
+          <div class="text-muted" id="wallet-statistics-time"></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">关闭</button></div>
+    </div></div>
   </div>
 </div>
