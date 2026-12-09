@@ -2,6 +2,7 @@
 namespace app\admin\controller\wallet;
 
 use addons\wallet\library\Wallet as WalletService;
+use addons\wallet\library\LedgerStatistics;
 use app\common\controller\Backend;
 use think\Db;
 
@@ -20,6 +21,17 @@ class Account extends Backend
         $type = trim((string)$this->request->get('type', ''));
         if (!preg_match('/^[a-z][a-z0-9_]{0,15}$/', $currency) || ($type !== '' && !preg_match('/^[a-z][a-z0-9_]{0,31}$/', $type))) {
             $this->error('筛选参数无效');
+        }
+        // Use the same action so statistics inherit the existing ledger permission.
+        if ($this->request->get('statistics') === '1') {
+            $period = $this->request->get('period', 'week');
+            if (!in_array($period, ['today', 'week'], true)) $this->error('统计范围无效');
+            try {
+                $statistics = LedgerStatistics::summarize($userId, $currency, $type, null, $period === 'today' ? 1 : 7);
+            } catch (\Throwable $e) {
+                $this->error('统计失败，请稍后重试');
+            }
+            $this->success('', null, $statistics, 0, ['Cache-Control' => 'no-store']);
         }
         $query = Db::name('wallet_ledger')->alias('l')
             ->join('__USER__ u', 'u.id=l.user_id', 'LEFT')
