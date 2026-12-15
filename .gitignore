@@ -3,6 +3,8 @@
 /vendor/
 /runtime/*
 /addons/*
+!/addons/noisychicks/
+!/addons/noisychicks/**
 /public/assets/libs/
 /public/assets/addons/*
 /public/uploads/*
