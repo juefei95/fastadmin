@@ -34,6 +34,8 @@ services:
       DATABASE_HOSTPORT: "3306"
       DATABASE_PREFIX: fa_
       DATABASE_DEBUG: "true"
+      WECHAT_MINIGAME_APPID: ${WECHAT_MINIGAME_APPID:-}
+      WECHAT_MINIGAME_SECRET: ${WECHAT_MINIGAME_SECRET:-}
     depends_on:
       mysql:
         condition: service_healthy
