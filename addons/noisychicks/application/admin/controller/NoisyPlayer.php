@@ -17,7 +17,10 @@ class NoisyPlayer extends Backend
             list($where, $sort, $order, $offset, $limit) = $this->buildparams();
             $ids = \think\Db::name('noisy_player')->field('user_id')->buildSql();
             $list = $this->model->whereExp('id', 'IN ' . $ids)->where($where)->order($sort, $order)->paginate($limit);
-            foreach ($list as $user) $user->visible(['id', 'username', 'nickname', 'jointime', 'logintime', 'status']);
+            foreach ($list as $user) {
+                if (!$user->avatar) $user->avatar = '/assets/img/noisychicks-avatar.svg';
+                $user->visible(['id', 'avatar', 'nickname', 'jointime', 'logintime', 'status']);
+            }
             return json(['total' => $list->total(), 'rows' => $list->items()]);
         }
         return $this->view->fetch();
