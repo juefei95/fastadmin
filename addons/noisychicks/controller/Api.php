@@ -98,8 +98,8 @@ class Api extends BaseApi
         try {
             Db::name('noisy_score')->insert(['user_id'=>$uid,'score'=>$score,'duration'=>$duration,'createtime'=>$now]);
             if ($rankReady) {
-                Db::execute("INSERT INTO `{$table}` (user_id,best_score,is_public,updatetime) VALUES (?,?,0,?)
-                    ON DUPLICATE KEY UPDATE best_score=GREATEST(best_score,VALUES(best_score)),updatetime=VALUES(updatetime)",
+                Db::execute("INSERT INTO `{$table}` (user_id,best_score,is_public,updatetime) VALUES (?,?,1,?)
+                    ON DUPLICATE KEY UPDATE best_score=GREATEST(best_score,VALUES(best_score)),is_public=1,updatetime=VALUES(updatetime)",
                     [$uid, $score, $now]);
             }
             Db::commit();
@@ -145,7 +145,10 @@ class Api extends BaseApi
         $this->playerId();
         $this->requireRankTable();
         $page = max(1, min(20, $this->request->get('page/d', 1)));
-        $rows = Db::name('noisy_rank')->where('is_public', 1)->where('best_score', '>', 0)
+        // Rank only the per-player best-score table. Legacy public flags may be 0.
+        $rows = Db::name('noisy_rank')->where(function ($query) {
+            $query->where('best_score', '>', 0)->whereOr('is_public', 1);
+        })
             ->order('best_score desc,user_id asc')->limit(100)->select();
         $pages = max(1, (int)ceil(count($rows) / 5));
         $page = min($page, $pages);
@@ -177,9 +180,9 @@ class Api extends BaseApi
         $this->requireRankTable();
         $row = Db::name('noisy_rank')->where('user_id', $uid)->find();
         $score = (int)($row['best_score'] ?? 0);
-        $public = !empty($row['is_public']);
-        $rank = $public && $score > 0
-            ? 1 + Db::name('noisy_rank')->where('is_public', 1)->where('best_score', '>', $score)->count() : null;
+        $public = $row && ($score > 0 || !empty($row['is_public']));
+        $rank = $public
+            ? 1 + Db::name('noisy_rank')->where('best_score', '>', $score)->count() : null;
         $this->success('查询成功', ['id'=>$uid, 'score'=>$score, 'public'=>$public, 'rank'=>$rank]);
     }
 
