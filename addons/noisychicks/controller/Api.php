@@ -2,9 +2,7 @@
 namespace addons\noisychicks\controller;
 
 use app\common\controller\Api as BaseApi;
-use app\common\library\Auth;
-use app\common\model\User;
-use fast\Random;
+use addons\noisychicks\library\GameLogin;
 use think\Cache;
 use think\Db;
 
@@ -16,6 +14,12 @@ class Api extends BaseApi
     public function login()
     {
         if (!$this->request->isPost()) $this->error('请使用 POST');
+        try {
+            GameLogin::requireThird();
+        } catch (\DomainException $e) {
+            $this->error($e->getMessage());
+        }
+        if ($this->auth->isLogin()) $this->error('请使用不带已有会员令牌的登录请求');
         $code = $this->request->post('code', '', 'trim');
         $config = get_addon_config('noisychicks');
         $appid = ($config['appid'] ?? '') ?: getenv('WECHAT_MINIGAME_APPID');
@@ -27,24 +31,13 @@ class Api extends BaseApi
         $body = curl_exec($curl);
         curl_close($curl);
         $result = json_decode((string)$body, true);
-        if (empty($result['openid'])) $this->error('微信登录验证失败');
-        $openid = (string)$result['openid'];
-        $player = Db::name('noisy_player')->where('openid', $openid)->find();
-        $auth = Auth::instance();
-        if (!$player) {
-            $name = 'wx_' . substr(hash('sha256', $appid . ':' . $openid), 0, 29);
-            $user = User::getByUsername($name);
-            if ($user) {
-                if ($user->status !== 'normal' || !$auth->direct($user->id)) $this->error('账号无法登录');
-            } elseif (!$auth->register($name, Random::alnum(32), '', '', [
-                'nickname' => '小鸡' . strtoupper(substr(hash('sha256', $openid), 0, 10)),
-                'avatar' => '/assets/img/noisychicks-avatar.svg',
-            ])) $this->error('创建账号失败');
-            Db::name('noisy_player')->insert(['user_id'=>$auth->id,'openid'=>$openid,'createtime'=>time()]);
-        } else {
-            $user = User::get($player['user_id']);
-            if (!$user || $user->status !== 'normal' || !$auth->direct($user->id)) $this->error('账号无法登录');
+        if (!empty($result['errcode']) || empty($result['openid']) || empty($result['session_key'])) $this->error('微信登录验证失败');
+        try {
+            GameLogin::connect($result['openid'], $result['unionid'] ?? '');
+        } catch (\DomainException $e) {
+            $this->error($e->getMessage());
         }
+        $auth = $this->auth;
         // Keep the WeChat session key server-side for a short time to verify profile signatures.
         if (!empty($result['session_key'])) {
             Cache::set('noisychicks_sk_' . hash('sha256', $auth->getToken()), $result['session_key'], 600);
@@ -90,7 +83,7 @@ class Api extends BaseApi
         $duration = $this->request->post('duration/d', -1);
         if ($score < 0 || $score > 1000000 || $duration < 0 || $duration > 86400) $this->error('成绩数据无效');
         $uid = (int)$this->auth->id;
-        if (!Db::name('noisy_player')->where('user_id', $uid)->find()) $this->error('玩家不存在');
+        if (!Db::name('noisy_game_user')->where('user_id', $uid)->find()) $this->error('玩家不存在');
         $now = time();
         $rankReady = $this->rankTableReady();
         $table = Db::name('noisy_rank')->getTable();
@@ -130,7 +123,7 @@ class Api extends BaseApi
     private function playerId()
     {
         $uid = (int)$this->auth->id;
-        if (!Db::name('noisy_player')->where('user_id', $uid)->find()) $this->error('玩家不存在');
+        if (!Db::name('noisy_game_user')->where('user_id', $uid)->find()) $this->error('玩家不存在');
         return $uid;
     }
 
