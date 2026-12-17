@@ -8,6 +8,7 @@ class Noisychicks extends Addons
 {
     public function install()
     {
+        \addons\noisychicks\library\GameLogin::requireThird();
         Menu::create([['name' => 'noisychicks', 'title' => '这群小鸡有点吵', 'icon' => 'fa fa-gamepad', 'sublist' => [
             ['name' => 'noisy_player', 'title' => '游戏玩家', 'icon' => 'fa fa-users', 'sublist' => [
                 ['name' => 'noisy_player/index', 'title' => '查看'],
@@ -21,6 +22,7 @@ class Noisychicks extends Addons
     }
     public function enable()
     {
+        \addons\noisychicks\library\GameLogin::requireThird();
         if (!Menu::enable('noisychicks')) { $this->install(); return true; }
         foreach ([
             ['name' => 'noisy_score', 'title' => '玩家记录', 'icon' => 'fa fa-list-ol', 'sublist' => [['name' => 'noisy_score/index', 'title' => '查看']]],

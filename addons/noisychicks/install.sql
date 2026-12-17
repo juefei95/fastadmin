@@ -1,9 +1,7 @@
-CREATE TABLE IF NOT EXISTS `__PREFIX__noisy_player` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS `__PREFIX__noisy_game_user` (
   `user_id` int unsigned NOT NULL,
-  `openid` varchar(128) NOT NULL,
   `createtime` int unsigned NOT NULL,
-  PRIMARY KEY (`id`), UNIQUE KEY `openid` (`openid`), UNIQUE KEY `user_id` (`user_id`)
+  PRIMARY KEY (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `__PREFIX__noisy_score` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
