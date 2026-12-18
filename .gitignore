@@ -17,3 +17,9 @@ composer.lock
 .vscode
 node_modules
 .user.ini
+!/addons/feathercottage/
+!/addons/third/
+/addons/third/*
+!/addons/third/controller/
+/addons/third/controller/*
+!/addons/third/controller/Miniapp.php
