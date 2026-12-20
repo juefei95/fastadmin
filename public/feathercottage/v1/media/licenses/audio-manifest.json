@@ -1,0 +1,117 @@
+{
+  "retrieved": "2026-11-28",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "assets": [
+    {
+      "key": "music",
+      "file": "apple-cider-loop.mp3",
+      "source_file": "apple_cider_loop.wav",
+      "source_sha256": "afb73875b0485e12f71094683a6df58ed2b2fd92c493d93a9db07bed00e0177c",
+      "sha256": "2f3f5f4e13006ef83c625b1266626d9a42b6581234869a0953fc71cdf279ce9d",
+      "bytes": 864764,
+      "conversion": [
+        "-ac",
+        "2",
+        "-ar",
+        "32000",
+        "-af",
+        "volume=0.85",
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "80k"
+      ],
+      "author": "Zane Little Music",
+      "license": "CC0-1.0",
+      "source_page": "https://opengameart.org/content/apple-cider-juiced",
+      "download": "https://opengameart.org/sites/default/files/apple_cider_loop.wav"
+    },
+    {
+      "key": "select",
+      "file": "select.wav",
+      "source_file": "pluck_001.ogg",
+      "source_sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4",
+      "sha256": "40274b0cf9332060e328830617ac089fd9d6f530e1151ddcb1aead14dd0f7ab6",
+      "bytes": 4468,
+      "conversion": [
+        "-ac",
+        "1",
+        "-ar",
+        "22050",
+        "-c:a",
+        "pcm_s16le"
+      ],
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_page": "https://opengameart.org/content/interface-sounds",
+      "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "archive_path": "Audio/pluck_001.ogg"
+    },
+    {
+      "key": "success",
+      "file": "success.wav",
+      "source_file": "confirmation_003.ogg",
+      "source_sha256": "3091bf0be0497f825769ee0733ca7bdc3bcd59bd6c6e8f2ba8f93d580ff38022",
+      "sha256": "072abf0fc8877be39705e3d78b7ece3b7957ab0f5d7afc0f91109d35d413e512",
+      "bytes": 14280,
+      "conversion": [
+        "-ac",
+        "1",
+        "-ar",
+        "22050",
+        "-c:a",
+        "pcm_s16le"
+      ],
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_page": "https://opengameart.org/content/interface-sounds",
+      "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "archive_path": "Audio/confirmation_003.ogg"
+    },
+    {
+      "key": "miss",
+      "file": "miss.wav",
+      "source_file": "back_001.ogg",
+      "source_sha256": "07db973f79f6ae0f2edc34561e7592e24d0577455919fb602cb8ecc0da991dcf",
+      "sha256": "a6e4681f553e3d5302e13410c3616782d6224cf146dabc2f43bef644840898d3",
+      "bytes": 2768,
+      "conversion": [
+        "-ac",
+        "1",
+        "-ar",
+        "22050",
+        "-c:a",
+        "pcm_s16le"
+      ],
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_page": "https://opengameart.org/content/interface-sounds",
+      "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "archive_path": "Audio/back_001.ogg"
+    },
+    {
+      "key": "finish",
+      "file": "finish.mp3",
+      "source_file": "victory_3.wav",
+      "source_sha256": "a43133b10d70f92a7ff44aebfc676be6314ab8ee8e7efd918a77c98007e58d97",
+      "sha256": "82b8ae4767ed5cbafc14264f639369df8c8204707d69be2399b2b8f93363d589",
+      "bytes": 75500,
+      "conversion": [
+        "-ac",
+        "1",
+        "-ar",
+        "32000",
+        "-af",
+        "volume=0.65",
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "64k"
+      ],
+      "author": "Zane Little Music",
+      "license": "CC0-1.0",
+      "source_page": "https://opengameart.org/content/apple-cider-juiced",
+      "download": "https://opengameart.org/sites/default/files/victory_3.wav"
+    }
+  ]
+}
