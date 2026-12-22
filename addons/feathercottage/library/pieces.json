@@ -1,0 +1,879 @@
+{
+  "ramen": {
+    "door-curtains": [
+      "door-frame"
+    ],
+    "menu-board": [
+      "left-exterior"
+    ],
+    "upper-shelf": [
+      "left-wall"
+    ],
+    "spice-shelves": [
+      "left-wall"
+    ],
+    "left-cabinet": [
+      "rear-floor"
+    ],
+    "left-worktop": [
+      "rear-floor"
+    ],
+    "wall-cabinet": [
+      "right-wall"
+    ],
+    "wall-menu": [
+      "right-wall"
+    ],
+    "hanging-banner": [
+      "right-wall"
+    ],
+    "woven-nest": [
+      "right-wall"
+    ],
+    "right-worktop": [
+      "rear-floor"
+    ],
+    "sink": [
+      "right-worktop/top"
+    ],
+    "fridge": [
+      "right-worktop/top"
+    ],
+    "microwave": [
+      "right-worktop/top"
+    ],
+    "utensil-rack": [
+      "right-wall"
+    ],
+    "market-crates": [
+      "walk-front",
+      "rear-floor"
+    ],
+    "standing-sign": [
+      "walk-front",
+      "sign-floor"
+    ],
+    "u-counter": [
+      "furniture-floor"
+    ],
+    "guest-stool": [
+      "walk-front"
+    ],
+    "stool-center": [
+      "walk-front"
+    ],
+    "stool-right": [
+      "walk-front"
+    ],
+    "stool-side": [
+      "walk-front"
+    ],
+    "guest-parrot": [
+      "walk-front",
+      "guest-stool/seat",
+      "stool-center/seat",
+      "stool-right/seat",
+      "stool-side/seat"
+    ],
+    "cook-green": [
+      "walk-front",
+      "work-aisle"
+    ],
+    "cook-yellow": [
+      "walk-front",
+      "work-aisle"
+    ],
+    "wall-parrot": [
+      "right-wall",
+      "woven-nest/basket"
+    ],
+    "cook-bowl": [
+      "u-counter/top",
+      "cook-green/hand"
+    ],
+    "noodle-pot": [
+      "u-counter/top"
+    ],
+    "stacked-bowls": [
+      "upper-shelf/top",
+      "spice-shelves/top",
+      "wall-cabinet/shelf",
+      "u-counter/top"
+    ],
+    "hottray": [
+      "u-counter/top"
+    ],
+    "right-bowl": [
+      "upper-shelf/top",
+      "spice-shelves/top",
+      "wall-cabinet/shelf",
+      "u-counter/top"
+    ],
+    "chopsticks": [
+      "upper-shelf/top",
+      "spice-shelves/top",
+      "wall-cabinet/shelf",
+      "u-counter/top"
+    ],
+    "napkins": [
+      "upper-shelf/top",
+      "spice-shelves/top",
+      "wall-cabinet/shelf",
+      "u-counter/top"
+    ],
+    "nigiri-small": [
+      "u-counter/top"
+    ],
+    "skewer-tray": [
+      "u-counter/top"
+    ],
+    "roll-tray": [
+      "u-counter/top"
+    ],
+    "front-sushi": [
+      "u-counter/top"
+    ],
+    "salmon-plate": [
+      "u-counter/top"
+    ],
+    "seasoning": [
+      "u-counter/top"
+    ],
+    "sauce-bottle": [
+      "u-counter/top"
+    ],
+    "standing-chopsticks": [
+      "u-counter/top"
+    ],
+    "utensil-box": [
+      "u-counter/top"
+    ]
+  },
+  "tea": {
+    "upper-table": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "middle-table": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "patio-rug": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "patio-table": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "dining-chair-back": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "carved-divider-v18": [
+      "divider-line",
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "dining-chair-right": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "dining-chair-front": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "dining-chair-middle": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "streetlamp": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "bus-stop-marker": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "upper-bird": [
+      "cashier-seat",
+      "patio-seat",
+      "dining-chair-back/seat",
+      "curb-stool-front/seat",
+      "curb-stool-mid/seat",
+      "curb-stool-back/seat"
+    ],
+    "cashier-bird": [
+      "cashier-seat",
+      "patio-seat",
+      "dining-chair-back/seat",
+      "curb-stool-front/seat",
+      "curb-stool-mid/seat",
+      "curb-stool-back/seat"
+    ],
+    "dumpling-bird": [
+      "cashier-seat",
+      "patio-seat",
+      "dining-chair-back/seat",
+      "curb-stool-front/seat",
+      "curb-stool-mid/seat",
+      "curb-stool-back/seat"
+    ],
+    "tea-bird": [
+      "cashier-seat",
+      "patio-seat",
+      "dining-chair-back/seat",
+      "curb-stool-front/seat",
+      "curb-stool-mid/seat",
+      "curb-stool-back/seat"
+    ],
+    "upper-cup": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "upper-rolls": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "upper-buns": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "upper-vase": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "upper-plate": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "mid-cup": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "mid-rolls": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "mid-buns": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "patio-plate": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "patio-cup": [
+      "upper-table/top",
+      "middle-table/top",
+      "patio-table/top"
+    ],
+    "right-plant": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "curb-stool-front": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "curb-stool-mid": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ],
+    "curb-stool-back": [
+      "upper-floor",
+      "middle-floor",
+      "terrace-floor",
+      "left-street",
+      "far-street",
+      "right-patio",
+      "curb-front",
+      "left-pavement"
+    ]
+  },
+  "retro": {
+    "retro-cabinet": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "bedding": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "tv-console": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "retro-tv": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "tv-side-table": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "tea-table": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "tape": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "cushion": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "sewing-table": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "sewing-machine": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "chair": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "dining": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "dinner": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "bench-front": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "bench-back": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "cookpot": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "steamer-stack": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "dish-rack": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "corn-basket": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "left-curtain": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "right-curtain": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "left-knot": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "wall-clippings": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "wall-certificate": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "coat-stand": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "woven-fan": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "upper-parrot": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "bedding/seat",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "cushion/seat",
+      "sewing-table/top",
+      "sewing-table/right",
+      "chair/seat",
+      "dining/top",
+      "bench-front/seat",
+      "bench-back/seat",
+      "stool/seat"
+    ],
+    "center-parrot": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "bedding/seat",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "cushion/seat",
+      "sewing-table/top",
+      "sewing-table/right",
+      "chair/seat",
+      "dining/top",
+      "bench-front/seat",
+      "bench-back/seat",
+      "stool/seat"
+    ],
+    "cream-parrot": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "bedding/seat",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "cushion/seat",
+      "sewing-table/top",
+      "sewing-table/right",
+      "chair/seat",
+      "dining/top",
+      "bench-front/seat",
+      "bench-back/seat",
+      "stool/seat"
+    ],
+    "right-parrot": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "bedding/seat",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "cushion/seat",
+      "sewing-table/top",
+      "sewing-table/right",
+      "chair/seat",
+      "dining/top",
+      "bench-front/seat",
+      "bench-back/seat",
+      "stool/seat"
+    ],
+    "knot": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "wall-frame": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "calendar": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "floral-paper": [
+      "plaster-left",
+      "plaster-right"
+    ],
+    "spool": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "thermos": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "tea-tray": [
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "tin": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ],
+    "stool": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform"
+    ],
+    "ceramic": [
+      "tile-front",
+      "tile-aisle",
+      "wood-platform",
+      "retro-cabinet/top",
+      "tv-console/top",
+      "tea-table/top",
+      "tea-table/back",
+      "sewing-table/top",
+      "sewing-table/right",
+      "dining/top"
+    ]
+  },
+  "bathroom": {
+    "window": [
+      "home:window",
+      "wall:left",
+      "wall:right"
+    ],
+    "blind": [
+      "home:blind",
+      "blind:window"
+    ],
+    "wall-picture": [
+      "home:wall-picture",
+      "wall:left",
+      "wall:right"
+    ],
+    "mirror": [
+      "home:mirror",
+      "wall:left",
+      "wall:right"
+    ],
+    "sconce-left": [
+      "home:sconce-left",
+      "wall:left",
+      "wall:right"
+    ],
+    "sconce-right": [
+      "home:sconce-right",
+      "wall:left",
+      "wall:right"
+    ],
+    "hairdryer": [
+      "home:hairdryer",
+      "wall:left",
+      "wall:right"
+    ],
+    "towel-shelf": [
+      "home:towel-shelf",
+      "wall:left",
+      "wall:right"
+    ],
+    "folded-towels": [
+      "home:folded-towels",
+      "alt:folded-towels:low-shelf"
+    ],
+    "bottle-ledge": [
+      "home:bottle-ledge",
+      "wall:left",
+      "wall:right"
+    ],
+    "upper-bottles": [
+      "home:upper-bottles"
+    ],
+    "vine": [
+      "home:vine"
+    ],
+    "vent": [
+      "home:vent",
+      "wall:left",
+      "wall:right"
+    ],
+    "water-heater": [
+      "home:water-heater",
+      "wall:left",
+      "wall:right"
+    ],
+    "washer-lower": [
+      "home:washer-lower"
+    ],
+    "washer-upper": [
+      "home:washer-upper"
+    ],
+    "waste-bin": [
+      "home:waste-bin"
+    ],
+    "sink-cabinet": [
+      "home:sink-cabinet"
+    ],
+    "sink-basin": [
+      "home:sink-basin"
+    ],
+    "sink-tap": [
+      "home:sink-tap"
+    ],
+    "soap-pump": [
+      "home:soap-pump",
+      "alt:soap-pump:vanity-left"
+    ],
+    "cat-mug": [
+      "home:cat-mug",
+      "alt:cat-mug:vanity-right",
+      "alt:cat-mug:vanity-front"
+    ],
+    "blue-organizer": [
+      "home:blue-organizer"
+    ],
+    "lower-towels": [
+      "home:lower-towels",
+      "alt:lower-towels:wall-shelf"
+    ],
+    "toiletries": [
+      "home:toiletries",
+      "alt:toiletries:drawers"
+    ],
+    "drawer-cabinet": [
+      "home:drawer-cabinet"
+    ],
+    "vase-and-books": [
+      "home:vase-and-books",
+      "alt:vase-and-books:organizer"
+    ],
+    "tissue-stand": [
+      "home:tissue-stand"
+    ],
+    "toilet-paper": [
+      "home:toilet-paper"
+    ],
+    "toilet": [
+      "home:toilet"
+    ],
+    "tub": [
+      "home:tub"
+    ],
+    "bath-tap": [
+      "home:bath-tap"
+    ],
+    "soap-dish": [
+      "home:soap-dish",
+      "wall:left",
+      "wall:right"
+    ],
+    "soap": [
+      "home:soap",
+      "alt:soap:vanity-front"
+    ],
+    "bath-curtain": [
+      "home:bath-curtain"
+    ],
+    "shower-curtain": [
+      "home:shower-curtain"
+    ],
+    "bath-mat": [
+      "home:bath-mat"
+    ],
+    "slippers": [
+      "home:slippers",
+      "alt:slippers:dry-tile"
+    ],
+    "stool": [
+      "home:stool",
+      "alt:stool:front-left",
+      "alt:stool:tub-left"
+    ],
+    "blue-rug": [
+      "home:blue-rug"
+    ],
+    "step-stool": [
+      "home:step-stool",
+      "alt:step-stool:front-left",
+      "alt:step-stool:tub-front"
+    ],
+    "laundry-basket": [
+      "home:laundry-basket",
+      "alt:laundry-basket:tub-front"
+    ],
+    "ironing-board": [
+      "home:ironing-board"
+    ],
+    "ironing-cat": [
+      "home:ironing-cat"
+    ],
+    "pink-shirt": [
+      "home:pink-shirt"
+    ],
+    "steam-iron": [
+      "home:steam-iron"
+    ],
+    "clothes-basket": [
+      "home:clothes-basket"
+    ],
+    "linen-basket": [
+      "home:linen-basket"
+    ],
+    "vacuum": [
+      "home:vacuum",
+      "alt:vacuum:front-left"
+    ],
+    "bubble-conure": [
+      "home:bubble-conure",
+      "alt:bubble-conure:dry-tile"
+    ],
+    "towel-cockatiel": [
+      "home:towel-cockatiel",
+      "alt:towel-cockatiel:front-dry"
+    ],
+    "bath-books": [
+      "home:bath-books",
+      "alt:bath-books:drawers-right"
+    ]
+  }
+}

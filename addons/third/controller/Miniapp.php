@@ -36,10 +36,10 @@ class Miniapp extends Api
         if (empty($session['openid']) || !empty($session['errcode'])) {
             $this->error('微信登录失败，请重新进入小游戏');
         }
-        $this->connect($session['openid'], $session['unionid'] ?? '');
+        $this->connect($session['openid'], $session['unionid'] ?? '', $session['session_key'] ?? '');
     }
 
-    protected function connect($openid, $unionid)
+    protected function connect($openid, $unionid, $sessionKey = '')
     {
         $key = ['platform' => 'wechat', 'openid' => $openid];
         $binding = Third::get($key, 'user');
@@ -62,6 +62,12 @@ class Miniapp extends Api
         } else {
             $record->save(['apptype' => 'miniapp', 'logintime' => time(),
                 'unionid' => $unionid ?: $record->unionid]);
+        }
+        // 仅在服务端短期保留微信验签所需的会话信息，绑定本次会员登录。
+        if ($sessionKey) {
+            \think\Cache::set('miniapp_profile_'.hash('sha256',$this->auth->getToken()), [
+                'uid'=>$this->auth->id,'openid'=>$openid,'key'=>$sessionKey
+            ],1800);
         }
         $this->success('登录成功', ['id' => $this->auth->id, 'token' => $this->auth->getToken()]);
     }
