@@ -23,3 +23,6 @@ node_modules
 !/addons/third/controller/
 /addons/third/controller/*
 !/addons/third/controller/Miniapp.php
+
+/.feathercottage-wechat.json
+/.feather-wechat-*

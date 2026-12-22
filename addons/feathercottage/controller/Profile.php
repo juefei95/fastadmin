@@ -10,13 +10,13 @@ class Profile extends Endpoint
     {
         $this->run(function () {
             return MemberProfile::current($this->uid);
-        });
+        },true,'profile');
     }
 
     public function sync()
     {
         $this->run(function ($data) {
             return MemberProfile::sync($this->uid,$this->auth->getToken(),$data);
-        });
+        },true,'profile');
     }
 }

@@ -11,7 +11,7 @@ abstract class Endpoint extends Api
     protected $uid;
     protected $input;
 
-    protected function run($handler, $private = true)
+    protected function run($handler, $private = true, $operation = 'gallery')
     {
         if (!$this->request->isPost()) {
             $this->error('请使用 POST 请求');
@@ -28,6 +28,7 @@ abstract class Endpoint extends Api
             }
         }
         try {
+            Settings::guard($operation);
             $result = $handler($this->input);
         } catch (\DomainException $e) {
             $this->error($e->getMessage());
@@ -68,6 +69,8 @@ abstract class Endpoint extends Api
 
     protected function checkText($nickname,$content,$scene)
     {
-        Moderation::check($this->uid,$nickname,$content,$scene);
+        if (Settings::read()['moderation']) {
+            Moderation::check($this->uid,$nickname,$content,$scene);
+        }
     }
 }

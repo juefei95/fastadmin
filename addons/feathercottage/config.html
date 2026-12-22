@@ -1,0 +1,29 @@
+<div class="panel panel-default panel-intro">
+    <div class="panel-body">
+        {if isset($miniappAppId)}
+        <p>当前小游戏 AppID 为 <code>{$miniappAppId|htmlentities}</code>，AppSecret {if $miniappConfigured}已配置{else /}尚未配置{/if}。</p>
+        {/if}
+        <p class="text-muted">凭据留空会保留当前配置。更换 AppID 时请同时填写对应的 AppSecret。</p>
+        <form id="config-form" class="form-horizontal" role="form" method="POST" action="">
+            {:token()}
+            <div class="form-group">
+                <label class="control-label col-sm-3" for="miniapp-app-id">小游戏 AppID</label>
+                <div class="col-sm-7">
+                    <input type="text" id="miniapp-app-id" name="row[miniappAppId]" class="form-control" autocomplete="off">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" for="miniapp-app-secret">小游戏 AppSecret</label>
+                <div class="col-sm-7">
+                    <input type="password" id="miniapp-app-secret" name="row[miniappSecret]" class="form-control" autocomplete="new-password">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-offset-3 col-sm-7">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <button type="reset" class="btn btn-default">重置</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

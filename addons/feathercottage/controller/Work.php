@@ -3,6 +3,7 @@ namespace addons\feathercottage\controller;
 
 use addons\feathercottage\library\Endpoint;
 use addons\feathercottage\library\Gallery;
+use addons\feathercottage\library\Settings;
 use think\Db;
 
 class Work extends Endpoint
@@ -49,12 +50,12 @@ class Work extends Endpoint
             ['nickname'=>$nickname,'avatar'=>$avatar] = $this->author();
             $this->checkText($nickname,$title,3);
             return Db::transaction(function () use ($room,$layout,$title,$nickname,$avatar) {
-                Gallery::rate($this->uid,'work',3);
+                Gallery::rate($this->uid,'work',Settings::read()['publishLimit']);
                 $id = Gallery::table('work')->insertGetId(compact('room','layout','title','nickname','avatar')+
                     ['user_id'=>$this->uid,'createtime'=>time()]);
                 return ['id'=>$id];
             });
-        });
+        },true,'publish');
     }
 
     public function like()
@@ -77,7 +78,7 @@ class Work extends Endpoint
                 }
                 Gallery::recount($work['id'],'like');
             });
-        });
+        },true,'like');
     }
 
     public function remove()

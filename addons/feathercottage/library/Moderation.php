@@ -4,7 +4,6 @@ namespace addons\feathercottage\library;
 use fast\Http;
 use think\Cache;
 use think\Db;
-use think\Env;
 
 class Moderation
 {
@@ -12,15 +11,14 @@ class Moderation
     {
         $openid = Db::name('third')->where(['user_id'=>$uid,'platform'=>'wechat','apptype'=>'miniapp'])
             ->order('logintime desc')->value('openid');
-        $appid = Env::get('third.miniapp_id', 'wx3898ea80da8e932a');
-        $secret = Env::get('third.miniapp_secret');
+        ['appid'=>$appid,'secret'=>$secret] = WechatCredentials::read();
         $error = '微信内容检测暂不可用，请稍后再试。';
         if (!$openid || !$secret) {
             throw new \DomainException($error);
         }
         $options = [CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2,
             CURLOPT_FOLLOWLOCATION=>false, CURLOPT_TIMEOUT=>5, CURLOPT_HTTPHEADER=>['Content-Type: application/json']];
-        $key = 'feather_token_'.$appid;
+        $key = 'feather_token_'.$appid.'_'.hash('sha256',$secret);
         $token = Cache::get($key);
         if (!$token) {
             $result = json_decode(Http::post('https://api.weixin.qq.com/cgi-bin/stable_token', json_encode([

@@ -19,7 +19,7 @@ class Profile
 
     public static function fallback($uid)
     {
-        return ['nickname'=>'小鸟玩家'.$uid,'avatar'=>''];
+        return ['nickname'=>Settings::read()['prefix'].$uid,'avatar'=>''];
     }
 
     private static function avatar($url)

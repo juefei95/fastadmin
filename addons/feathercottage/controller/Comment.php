@@ -3,6 +3,7 @@ namespace addons\feathercottage\controller;
 
 use addons\feathercottage\library\Endpoint;
 use addons\feathercottage\library\Gallery;
+use addons\feathercottage\library\Settings;
 use think\Db;
 
 class Comment extends Endpoint
@@ -24,12 +25,12 @@ class Comment extends Endpoint
             $this->checkText($nickname,$content,2);
             Db::transaction(function () use ($id,$content,$nickname,$avatar) {
                 Gallery::work($id,true);
-                Gallery::rate($this->uid,'comment',8);
+                Gallery::rate($this->uid,'comment',Settings::read()['commentLimit']);
                 Gallery::table('comment')->insert(compact('content','nickname','avatar')+
                     ['work_id'=>$id,'user_id'=>$this->uid,'createtime'=>time()]);
                 Gallery::recount($id,'comment');
             });
-        });
+        },true,'comment');
     }
 
     public function remove()
