@@ -9,7 +9,7 @@ namespace app\common\controller {
         protected function error($message='', $data=null, $code=0){throw new Reply($code,$data);}
     }
 }
-namespace fast { class Http { public static function get($url,$params,$options){return json_encode(['openid'=>$params['js_code']]);} } }
+namespace fast { class Http { public static $lastParams; public static function get($url,$params,$options){self::$lastParams=$params;return json_encode(['openid'=>$params['js_code']]);} } }
 namespace think {
     class Env { public static function get($key,$default=''){return 'test';} }
     class Db {
@@ -31,6 +31,8 @@ namespace think {
     }
 }
 namespace {
+    $GLOBALS['snackwars_test_config'] = [];
+    function get_addon_config($name){return $GLOBALS['snackwars_test_config'];}
     define('CURLOPT_SSL_VERIFYPEER',64);define('CURLOPT_SSL_VERIFYHOST',81);define('CURLOPT_FOLLOWLOCATION',52);define('CURLOPT_TIMEOUT',13);
     require __DIR__.'/../application/api/controller/Snackwars.php';
     class Request {
@@ -46,6 +48,13 @@ namespace {
     }
     function check($value,$message){if(!$value)throw new \Exception($message);}
     $alice=callApi('login',['code'=>'alice']);$token=$alice->data['token'];
+    check(\fast\Http::$lastParams['appid']==='test','environment fallback failed');
+    $GLOBALS['snackwars_test_config']=['snackwars_appid'=>'game-id','snackwars_secret'=>'game-secret'];
+    callApi('login',['code'=>'config-test']);
+    check(\fast\Http::$lastParams['appid']==='game-id' && \fast\Http::$lastParams['secret']==='game-secret','plugin configuration ignored');
+    $GLOBALS['snackwars_test_config']=['snackwars_appid'=>'game-id','snackwars_secret'=>''];
+    check(callApi('login',['code'=>'incomplete'])->getCode()===0,'partial configuration accepted');
+    $GLOBALS['snackwars_test_config']=[];
     $save=['coins'=>10,'lastLevel'=>0,'muted'=>false,'stars'=>[0,0,0],'cleared'=>[false,false,false],'owned'=>[],'scene'=>'biscuit','deck'=>['firewood'],'guideSeen'=>[]];
     $payload=['version'=>0,'operation'=>'operation_123456789','progress'=>json_encode($save)];
     check(callApi('save',$payload,$token)->getCode()===1,'save failed');

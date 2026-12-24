@@ -13,8 +13,17 @@ class Snackwars extends Api
     public function login()
     {
         $code = $this->request->post('code/s', '');
-        $appid = Env::get('snackwars.appid', '');
-        $secret = Env::get('snackwars.secret', '');
+        $config = function_exists('get_addon_config') ? (get_addon_config('third') ?: []) : [];
+        $configuredId = trim((string)($config['snackwars_appid'] ?? ''));
+        $configuredSecret = trim((string)($config['snackwars_secret'] ?? ''));
+        // A partially configured pair must never be mixed with another source.
+        if ($configuredId !== '' || $configuredSecret !== '') {
+            $appid = $configuredId;
+            $secret = $configuredSecret;
+        } else {
+            $appid = Env::get('snackwars.appid', '');
+            $secret = Env::get('snackwars.secret', '');
+        }
         if (!$this->request->isPost() || !$code || strlen($code) > 256 || !$appid || !$secret) $this->error('登录配置或凭证无效');
         $response = Http::get('https://api.weixin.qq.com/sns/jscode2session', [
             'appid'=>$appid, 'secret'=>$secret, 'js_code'=>$code, 'grant_type'=>'authorization_code'
@@ -48,6 +57,22 @@ class Snackwars extends Api
     }
 
     public function state() { $this->success('读取成功', $this->snapshot($this->authenticated())); }
+
+    public function profile()
+    {
+        if (!$this->request->isPost()) $this->error('请求无效');
+        $row = $this->authenticated();
+        $nickname = trim($this->request->post('nickname/s', '', null));
+        $avatar = trim($this->request->post('avatar/s', '', null));
+        if ($nickname === '' || mb_strlen($nickname, 'UTF-8') > 32 || preg_match('/[\x00-\x1f\x7f<>]/u', $nickname)) $this->error('昵称格式无效');
+        $parts = parse_url($avatar);
+        $host = strtolower($parts['host'] ?? '');
+        if (($parts['scheme'] ?? '') !== 'https' || !preg_match('/(^|\.)qlogo\.cn$/', $host) || isset($parts['user']) || isset($parts['port']) || strlen($avatar) > 1024) $this->error('头像地址无效');
+        $table = Db::name('snackwars_profile')->getTable();
+        Db::execute("INSERT INTO `{$table}` (player_id,nickname,avatar) SELECT id,?,? FROM " . Db::name('snackwars_save')->getTable() . " WHERE id=? AND session_hash=? AND session_expires>=? ON DUPLICATE KEY UPDATE nickname=VALUES(nickname),avatar=VALUES(avatar)", [$nickname,$avatar,$row['id'],$row['session_hash'],time()]);
+        $this->authenticated();
+        $this->success('资料已保存');
+    }
 
     public function save()
     {
